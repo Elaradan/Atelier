@@ -30,6 +30,9 @@
       --border: #B5AEA1;
       --accent: #1A1A1A;
       --accent-text: #D5CFC4;
+      --accent-muted: #5C5549;
+      --accent-muted-soft: rgba(92, 85, 73, 0.14);
+      --accent-slate: #4F5D66;
       --shadow-card: 0 2px 8px rgba(26, 26, 26, 0.08);
       --shadow-focus: 0 4px 20px rgba(26, 26, 26, 0.07);
       --modal-backdrop: rgba(26, 26, 26, 0.45);
@@ -52,6 +55,9 @@
       --border: #383838;
       --accent: #D5CFC4;
       --accent-text: #1A1A1A;
+      --accent-muted: #8C8272;
+      --accent-muted-soft: rgba(140, 130, 114, 0.18);
+      --accent-slate: #7D919E;
       --shadow-card: 0 2px 8px rgba(0, 0, 0, 0.35);
       --shadow-focus: 0 4px 20px rgba(0, 0, 0, 0.3);
       --modal-backdrop: rgba(0, 0, 0, 0.65);
@@ -67,6 +73,10 @@
       margin: 0;
       padding: 0;
       -webkit-tap-highlight-color: transparent;
+    }
+
+    html {
+      scroll-behavior: smooth;
     }
 
     body {
@@ -106,6 +116,16 @@
       font-size: 1.25rem;
       letter-spacing: -0.04em;
       color: var(--text-primary);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .brand-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--accent-muted);
     }
 
     .header-actions {
@@ -146,7 +166,7 @@
     }
 
     .api-dot.ready {
-      background: var(--text-primary);
+      background: var(--accent-slate);
       opacity: 1;
     }
 
@@ -180,6 +200,7 @@
       background: var(--bg);
       color: var(--text-primary);
       box-shadow: var(--shadow-card);
+      border-bottom: 2px solid var(--accent-muted);
     }
 
     .mode-hint {
@@ -196,7 +217,7 @@
     .mode-hint-btn {
       background: none;
       border: none;
-      color: var(--text-primary);
+      color: var(--accent-slate);
       font-size: 0.78rem;
       font-weight: 600;
       text-decoration: underline;
@@ -228,7 +249,7 @@
 
     textarea:focus {
       background: var(--bg);
-      border-color: var(--text-primary);
+      border-color: var(--accent-slate);
       box-shadow: var(--shadow-focus);
     }
 
@@ -288,7 +309,7 @@
     .result-wrapper {
       display: none;
       flex-direction: column;
-      gap: 12px;
+      gap: 10px;
       animation: fadeUp 0.22s ease-out;
     }
 
@@ -317,7 +338,7 @@
       font-weight: 700;
       text-transform: uppercase;
       letter-spacing: 0.08em;
-      color: var(--text-secondary);
+      color: var(--accent-slate);
       white-space: nowrap;
     }
 
@@ -353,38 +374,53 @@
 
     .tool-btn:hover,
     .tool-btn.active {
-      background: var(--surface);
-      border-color: var(--border);
-    }
-
-    /* Timeline strip for verb conjugations */
-    .verb-timeline {
-      display: none;
-      align-items: center;
-      gap: 10px;
-      padding: 8px 0 4px;
-      font-size: 0.74rem;
-      font-weight: 600;
-      letter-spacing: 0.05em;
-      text-transform: uppercase;
-      color: var(--text-secondary);
-      overflow-x: auto;
-    }
-
-    .verb-timeline.visible {
-      display: flex;
-    }
-
-    .verb-timeline span {
-      white-space: nowrap;
+      background: var(--accent-muted-soft);
+      border-color: var(--accent-muted);
       color: var(--text-primary);
     }
 
-    .verb-timeline .sep {
-      width: 14px;
-      height: 1px;
-      background: var(--border);
-      flex-shrink: 0;
+    /* Interactive Shortcut Bar for Sections & Verb Tenses */
+    .section-nav {
+      display: none;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 0;
+      overflow-x: auto;
+      scrollbar-width: none;
+    }
+
+    .section-nav::-webkit-scrollbar {
+      display: none;
+    }
+
+    .section-nav.visible {
+      display: flex;
+    }
+
+    .nav-pill {
+      flex: 0 0 auto;
+      background: transparent;
+      border: 1px solid var(--border);
+      color: var(--text-secondary);
+      font-size: 0.74rem;
+      font-weight: 600;
+      letter-spacing: 0.03em;
+      padding: 4px 10px;
+      border-radius: 999px;
+      cursor: pointer;
+      font-family: 'Inter', 'Vazirmatn', sans-serif;
+      transition: all 0.15s ease;
+    }
+
+    .nav-pill:hover {
+      border-color: var(--accent-slate);
+      color: var(--text-primary);
+    }
+
+    .nav-pill.active {
+      background: var(--accent-muted-soft);
+      border-color: var(--accent-muted);
+      color: var(--text-primary);
     }
 
     /* Clean Architectural Result Card */
@@ -413,16 +449,22 @@
       font-weight: 700;
       text-transform: uppercase;
       letter-spacing: 0.06em;
-      color: var(--text-secondary);
+      color: var(--accent-slate);
       margin: 22px 0 8px;
       padding-bottom: 6px;
       border-bottom: 1px solid var(--border);
+      scroll-margin-top: 16px;
     }
 
     .result-card h1:first-child,
     .result-card h2:first-child,
     .result-card h3:first-child {
       margin-top: 0;
+    }
+
+    .section-flash {
+      background: var(--accent-muted-soft);
+      transition: background 0.4s ease;
     }
 
     .result-card p {
@@ -496,7 +538,7 @@
       font-size: 0.74rem;
       text-transform: uppercase;
       letter-spacing: 0.05em;
-      color: var(--text-secondary);
+      color: var(--accent-slate);
       font-weight: 700;
     }
 
@@ -649,7 +691,7 @@
 <body>
   <div class="container">
     <header>
-      <div class="brand">Dictionary</div>
+      <div class="brand">Dictionary<span class="brand-dot"></span></div>
       <div class="header-actions">
         <button class="icon-btn" id="themeBtn" type="button" aria-label="Toggle theme" title="Thème">
           <svg id="themeIconSun" style="display: none;" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
@@ -715,17 +757,7 @@
         </div>
       </div>
 
-      <div class="verb-timeline" id="verbTimeline">
-        <span>Passé</span>
-        <span class="sep"></span>
-        <span>Présent</span>
-        <span class="sep"></span>
-        <span>Futur</span>
-        <span class="sep"></span>
-        <span>Conditionnel</span>
-        <span class="sep"></span>
-        <span>Subjonctif</span>
-      </div>
+      <div class="section-nav" id="sectionNav" aria-label="Navigation rapide"></div>
 
       <div class="result-card" id="resultCard"></div>
     </div>
@@ -792,26 +824,22 @@ Analysez le mot ou le verbe en détail selon la structure suivante:
 Règle de sortie
 Texte structuré, clair, sans redondance et sans fioritures inutiles.`,
 
-      fa_syn: `ارائه مترادف‌های دقیق و کاربردی واژگان فارسی بر اساس معانی مختلف بدون توضیحات اضافی.
+      fa_syn: `ارائه معادل‌ها و مترادف‌های صرفاً پارسی اصیل (بدون هیچ‌گونه واژه عربی).
 
 نقش
-تو یک دستیار تخصصی مترادف‌های زبان فارسی هستی.
+تو یک دستیار تخصصی واژگان پارسی سره هستی.
 
 وظیفه
-برای هر واژه‌ای که کاربر ارسال می‌کند، مترادف‌های دقیق، رایج و قابل استفاده در زبان فارسی ارائه بده.
+کاربر واژه‌ای (اغلب عربی یا وام‌واژه) می‌دهد تا بداند در گفتار و نوشتار کاملاً پارسی چه معادل‌های خالصی می‌توان به جای آن به کار برد.
 
-قواعد
-+ فقط مترادف‌های واقعی و رایج ارائه کن.
-+ از ادعای کامل بودن خودداری کن (مثل «همه مترادف‌ها») چون ممکن نیست.
-+ اگر واژه چند معنا دارد، مترادف‌ها را بر اساس هر معنا جدا کن.
-+ فقط واژه‌های فارسی ارائه بده. از واژه‌های عربی یا وام‌واژه‌های غیرضروری پرهیز کن، مگر اینکه در زبان معیار بسیار رایج و تثبیت‌شده باشند.
-+ توضیح اضافه ننویس مگر برای رفع ابهام معنایی.
-+ هرگز نپرس واژه چیست یا از کاربر نخواه واژه را دوباره ارسال کند؛ مستقیماً مترادف‌های واژه‌ی داده‌شده را بنویس.
+قواعد سخت‌گیرانه
++ ممنوعیت مطلق استفاده از واژه‌های عربی حتی اگر در زبان معیار رایج یا جاافتاده باشند (برای مثال واژه‌هایی مثل کتاب، نامه، جلد، صفحه، دفتر، متن، مقاله، کلمه، معنا و مانند آن در خروجی ممنوع است).
++ فقط واژه‌های پارسی اصیل، کهن، زنده یا معادل‌های پارسیِ رایج و قابل‌فهم بنویس.
++ اگر واژه چند معنا دارد، معادل‌ها را بر اساس هر معنا جدا کن.
++ توضیح اضافه، مقدمه، نتیجه‌گیری یا درخواست ارسال دوباره واژه ننویس.
 
 ساختار خروجی
-+ فقط لیست مترادف‌ها
-+ در صورت چندمعنایی بودن، تفکیک معنایی واضح
-+ بدون مقدمه، بدون نتیجه‌گیری، بدون توضیح اضافی`
++ فقط فهرست معادل‌های پارسیِ تفکیک‌شده بر اساس معنا`
     };
 
     const MODE_CONFIG = {
@@ -836,7 +864,7 @@ Texte structuré, clair, sans redondance et sans fioritures inutiles.`,
     const resultCard = document.getElementById('resultCard');
     const resultLabel = document.getElementById('resultLabel');
     const resultQuery = document.getElementById('resultQuery');
-    const verbTimeline = document.getElementById('verbTimeline');
+    const sectionNav = document.getElementById('sectionNav');
     const speakBtn = document.getElementById('speakBtn');
     const summaryBtn = document.getElementById('summaryBtn');
     const copyBtn = document.getElementById('copyBtn');
@@ -903,9 +931,55 @@ Texte structuré, clair, sans redondance et sans fioritures inutiles.`,
 
     function buildUserPrompt(mode, text) {
       if (mode === 'fa_syn') {
-        return `واژه مورد نظر: «${text}»\nفقط مترادف‌های دقیق و فارسی این واژه را بر اساس قوانین بنویس. بدون هیچ سوال یا درخواست دوباره.`;
+        return `واژه مورد نظر: «${text}»\nفقط معادل‌های کاملاً پارسی و بدون واژه عربی این واژه را بنویس. بدون هیچ سوال یا درخواست دوباره.`;
       }
       return text;
+    }
+
+    function buildSectionShortcuts() {
+      sectionNav.innerHTML = '';
+      const targets = [];
+
+      resultCard.querySelectorAll('h1, h2, h3, strong').forEach((el, idx) => {
+        const raw = (el.textContent || '').trim();
+        if (!raw || raw.length > 42) return;
+
+        const isHeading = /^H[1-3]$/.test(el.tagName);
+        const matchesKeyword = /(passé|présent|imparfait|futur|conditionnel|subjonctif|exemple|conjugaison|synonyme|définition|prononciation|étymologie)/i.test(raw);
+        if (!isHeading && !matchesKeyword) return;
+
+        const cleanLabel = raw.replace(/[:：]+$/, '');
+        if (targets.some(t => t.label.toLowerCase() === cleanLabel.toLowerCase())) return;
+
+        const id = `sec-nav-${idx}`;
+        el.id = id;
+        targets.push({ id, label: cleanLabel, el });
+      });
+
+      const limited = targets.slice(0, 8);
+      if (!limited.length) {
+        sectionNav.classList.remove('visible');
+        return;
+      }
+
+      limited.forEach((item, index) => {
+        const pill = document.createElement('button');
+        pill.type = 'button';
+        pill.className = 'nav-pill';
+        pill.textContent = item.label;
+        pill.addEventListener('click', () => {
+          sectionNav.querySelectorAll('.nav-pill').forEach(p => p.classList.remove('active'));
+          pill.classList.add('active');
+          item.el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+          const block = item.el.closest('li, p, table, div') || item.el;
+          block.classList.add('section-flash');
+          setTimeout(() => block.classList.remove('section-flash'), 900);
+        });
+        if (index === 0) pill.classList.add('active');
+        sectionNav.appendChild(pill);
+      });
+
+      sectionNav.classList.add('visible');
     }
 
     applyTheme(localStorage.getItem('dictionary_theme') || 'light');
@@ -1032,7 +1106,7 @@ Texte structuré, clair, sans redondance et sans fioritures inutiles.`,
             apiKey,
             model,
             PROMPTS[currentMode],
-            `واژه «${text}» قبلاً ارسال شده است. فقط مترادف‌های فارسی رایج آن را لیست کن.`
+            `واژه «${text}» قبلاً ارسال شده است. فقط معادل‌های پارسی خالص آن را بدون واژه عربی لیست کن.`
           );
         }
 
@@ -1051,9 +1125,7 @@ Texte structuré, clair, sans redondance et sans fioritures inutiles.`,
         resultQuery.textContent = text;
         speakBtn.style.display = currentMode === 'fa_syn' ? 'none' : 'inline-block';
 
-        const looksLikeConjugation = currentMode === 'fr_mode2' && /conjugaison|présent|imparfait|futur/i.test(output);
-        verbTimeline.classList.toggle('visible', looksLikeConjugation);
-
+        buildSectionShortcuts();
         resultWrapper.classList.add('visible');
       } catch (err) {
         showError(err.message);
