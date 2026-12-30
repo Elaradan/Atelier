@@ -116,16 +116,6 @@
       font-size: 1.25rem;
       letter-spacing: -0.04em;
       color: var(--text-primary);
-      display: flex;
-      align-items: center;
-      gap: 8px;
-    }
-
-    .brand-dot {
-      width: 6px;
-      height: 6px;
-      border-radius: 50%;
-      background: var(--accent-muted);
     }
 
     .header-actions {
@@ -166,7 +156,7 @@
     }
 
     .api-dot.ready {
-      background: var(--accent-slate);
+      background: var(--text-primary);
       opacity: 1;
     }
 
@@ -200,7 +190,6 @@
       background: var(--bg);
       color: var(--text-primary);
       box-shadow: var(--shadow-card);
-      border-bottom: 2px solid var(--accent-muted);
     }
 
     .mode-hint {
@@ -217,7 +206,7 @@
     .mode-hint-btn {
       background: none;
       border: none;
-      color: var(--accent-slate);
+      color: var(--text-primary);
       font-size: 0.78rem;
       font-weight: 600;
       text-decoration: underline;
@@ -249,7 +238,7 @@
 
     textarea:focus {
       background: var(--bg);
-      border-color: var(--accent-slate);
+      border-color: var(--text-primary);
       box-shadow: var(--shadow-focus);
     }
 
@@ -427,11 +416,17 @@
     .result-card {
       background: var(--surface);
       border: 1px solid var(--border);
+      border-left: 3px solid var(--accent-slate);
       border-radius: var(--radius-lg);
       padding: 24px 22px;
       font-size: 0.97rem;
       line-height: 1.75;
       overflow-x: auto;
+    }
+
+    .result-card[dir="rtl"] {
+      border-left: 1px solid var(--border);
+      border-right: 3px solid var(--accent-muted);
     }
 
     .result-card.summary-mode > :not(:first-child):not(h1):not(h2):not(h3) {
@@ -453,7 +448,6 @@
       margin: 22px 0 8px;
       padding-bottom: 6px;
       border-bottom: 1px solid var(--border);
-      scroll-margin-top: 16px;
     }
 
     .result-card h1:first-child,
@@ -464,7 +458,10 @@
 
     .section-flash {
       background: var(--accent-muted-soft);
-      transition: background 0.4s ease;
+      border-radius: 8px;
+      padding: 4px 6px;
+      margin-inline: -6px;
+      transition: background 0.45s ease;
     }
 
     .result-card p {
@@ -505,20 +502,21 @@
       margin-bottom: 6px;
     }
 
-    /* Strong text: NO underline, pure weight contrast */
+    /* Strong text: NO underline, subtle muted tint + weight contrast */
     .result-card strong {
       font-weight: 700;
-      color: var(--text-primary);
+      color: var(--accent-muted);
       text-decoration: none;
       border: none;
     }
 
     .result-card code {
       background: var(--bg);
+      color: var(--accent-slate);
       padding: 2px 6px;
       border-radius: 6px;
       font-size: 0.88em;
-      font-weight: 500;
+      font-weight: 600;
     }
 
     .result-card table {
@@ -691,7 +689,7 @@
 <body>
   <div class="container">
     <header>
-      <div class="brand">Dictionary<span class="brand-dot"></span></div>
+      <div class="brand">Dictionary</div>
       <div class="header-actions">
         <button class="icon-btn" id="themeBtn" type="button" aria-label="Toggle theme" title="Thème">
           <svg id="themeIconSun" style="display: none;" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
@@ -970,8 +968,8 @@ Texte structuré, clair, sans redondance et sans fioritures inutiles.`,
         pill.addEventListener('click', () => {
           sectionNav.querySelectorAll('.nav-pill').forEach(p => p.classList.remove('active'));
           pill.classList.add('active');
-          item.el.scrollIntoView({ behavior: 'smooth', block: 'start' });
           const block = item.el.closest('li, p, table, div') || item.el;
+          block.scrollIntoView({ behavior: 'smooth', block: 'center' });
           block.classList.add('section-flash');
           setTimeout(() => block.classList.remove('section-flash'), 900);
         });
