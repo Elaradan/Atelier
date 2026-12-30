@@ -205,46 +205,10 @@
       font-family: inherit;
     }
 
-    /* History Strip */
-    .history-strip {
-      display: none;
-      gap: 6px;
-      overflow-x: auto;
-      padding-bottom: 4px;
-      margin-bottom: 14px;
-      scrollbar-width: none;
-    }
-
-    .history-strip::-webkit-scrollbar {
-      display: none;
-    }
-
-    .history-strip.visible {
-      display: flex;
-    }
-
-    .history-chip {
-      flex: 0 0 auto;
-      background: transparent;
-      border: 1px solid var(--border);
-      color: var(--text-secondary);
-      font-size: 0.78rem;
-      padding: 5px 11px;
-      border-radius: 999px;
-      cursor: pointer;
-      font-family: 'Inter', 'Vazirmatn', sans-serif;
-      transition: border-color 0.15s ease, color 0.15s ease;
-    }
-
-    .history-chip:hover {
-      border-color: var(--text-primary);
-      color: var(--text-primary);
-    }
-
     /* Input Area */
     .input-group {
       position: relative;
-      margin-bottom: 20px;
+      margin-bottom: 22px;
     }
 
     textarea {
@@ -324,7 +288,7 @@
     .result-wrapper {
       display: none;
       flex-direction: column;
-      gap: 10px;
+      gap: 12px;
       animation: fadeUp 0.22s ease-out;
     }
 
@@ -337,19 +301,19 @@
       justify-content: space-between;
       align-items: center;
       gap: 8px;
-      padding-bottom: 8px;
+      padding-bottom: 10px;
       border-bottom: 1px solid var(--border);
     }
 
     .result-meta {
       display: flex;
-      align-items: center;
+      align-items: baseline;
       gap: 10px;
       min-width: 0;
     }
 
     .result-label {
-      font-size: 0.72rem;
+      font-size: 0.7rem;
       font-weight: 700;
       text-transform: uppercase;
       letter-spacing: 0.08em;
@@ -358,8 +322,9 @@
     }
 
     .result-query {
-      font-size: 0.95rem;
+      font-size: 1.08rem;
       font-weight: 700;
+      letter-spacing: -0.02em;
       color: var(--text-primary);
       overflow: hidden;
       text-overflow: ellipsis;
@@ -392,36 +357,16 @@
       border-color: var(--border);
     }
 
-    .result-card {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: var(--radius-lg);
-      padding: 22px;
-      font-size: 0.98rem;
-      line-height: 1.75;
-      overflow-x: auto;
-    }
-
-    .result-card.summary-mode > :not(:first-child):not(h1):not(h2):not(h3) {
-      opacity: 0.85;
-    }
-
-    .result-card.summary-mode ul:not(:first-of-type),
-    .result-card.summary-mode table {
-      display: none;
-    }
-
     /* Timeline strip for verb conjugations */
     .verb-timeline {
       display: none;
       align-items: center;
-      gap: 8px;
-      margin-bottom: 16px;
-      padding-bottom: 12px;
-      border-bottom: 1px solid var(--border);
+      gap: 10px;
+      padding: 8px 0 4px;
       font-size: 0.74rem;
       font-weight: 600;
-      letter-spacing: 0.04em;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
       color: var(--text-secondary);
       overflow-x: auto;
     }
@@ -436,18 +381,47 @@
     }
 
     .verb-timeline .sep {
-      color: var(--border);
+      width: 14px;
+      height: 1px;
+      background: var(--border);
+      flex-shrink: 0;
     }
 
-    /* Markdown Typography */
+    /* Clean Architectural Result Card */
+    .result-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 24px 22px;
+      font-size: 0.97rem;
+      line-height: 1.75;
+      overflow-x: auto;
+    }
+
+    .result-card.summary-mode > :not(:first-child):not(h1):not(h2):not(h3) {
+      opacity: 0.85;
+    }
+
+    .result-card.summary-mode ul:not(:first-of-type),
+    .result-card.summary-mode table {
+      display: none;
+    }
+
+    /* Typography & Bullet-free Structured Layout */
     .result-card h1, .result-card h2, .result-card h3 {
+      font-size: 0.82rem;
       font-weight: 700;
-      margin: 18px 0 8px;
-      letter-spacing: -0.02em;
-      color: var(--text-primary);
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--text-secondary);
+      margin: 22px 0 8px;
+      padding-bottom: 6px;
+      border-bottom: 1px solid var(--border);
     }
 
-    .result-card h1:first-child, .result-card h2:first-child, .result-card h3:first-child {
+    .result-card h1:first-child,
+    .result-card h2:first-child,
+    .result-card h3:first-child {
       margin-top: 0;
     }
 
@@ -459,51 +433,77 @@
       margin-bottom: 0;
     }
 
-    .result-card ul, .result-card ol {
+    /* Replace heavy bullets with clean horizontal dividers */
+    .result-card ul {
+      list-style: none;
+      margin: 4px 0 14px;
+      padding: 0;
+    }
+
+    .result-card ul li {
+      padding: 8px 0;
+      border-bottom: 1px solid rgba(181, 174, 161, 0.35);
+    }
+
+    :root[data-theme="dark"] .result-card ul li {
+      border-bottom-color: rgba(255, 255, 255, 0.06);
+    }
+
+    .result-card ul li:last-child {
+      border-bottom: none;
+      padding-bottom: 0;
+    }
+
+    .result-card ol {
       margin: 6px 0 14px;
       padding-inline-start: 18px;
     }
 
-    .result-card li {
-      margin-bottom: 5px;
+    .result-card ol li {
+      margin-bottom: 6px;
     }
 
+    /* Strong text: NO underline, pure weight contrast */
     .result-card strong {
       font-weight: 700;
       color: var(--text-primary);
-      border-bottom: 1px solid var(--border);
-      padding-bottom: 1px;
+      text-decoration: none;
+      border: none;
     }
 
     .result-card code {
       background: var(--bg);
       padding: 2px 6px;
       border-radius: 6px;
-      font-size: 0.9em;
+      font-size: 0.88em;
+      font-weight: 500;
     }
 
     .result-card table {
       width: 100%;
       border-collapse: collapse;
-      margin: 12px 0;
+      margin: 14px 0;
       font-size: 0.88rem;
     }
 
     .result-card th, .result-card td {
-      border: 1px solid var(--border);
-      padding: 7px 10px;
+      border-bottom: 1px solid var(--border);
+      padding: 8px 10px;
       text-align: start;
     }
 
     .result-card th {
-      background: var(--bg);
-      font-weight: 600;
+      font-size: 0.74rem;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--text-secondary);
+      font-weight: 700;
     }
 
     .result-card hr {
       border: none;
       border-top: 1px solid var(--border);
-      margin: 14px 0;
+      margin: 16px 0;
     }
 
     /* Loading Skeleton */
@@ -685,8 +685,6 @@
 
     <div class="mode-hint" id="modeHint"></div>
 
-    <div class="history-strip" id="historyStrip" aria-label="Historique"></div>
-
     <div class="input-group">
       <textarea id="queryInput" placeholder="Mot, expression ou phrase..." dir="ltr"></textarea>
       <div class="input-actions">
@@ -719,13 +717,13 @@
 
       <div class="verb-timeline" id="verbTimeline">
         <span>Passé</span>
-        <span class="sep">/</span>
+        <span class="sep"></span>
         <span>Présent</span>
-        <span class="sep">/</span>
+        <span class="sep"></span>
         <span>Futur</span>
-        <span class="sep">/</span>
+        <span class="sep"></span>
         <span>Conditionnel</span>
-        <span class="sep">/</span>
+        <span class="sep"></span>
         <span>Subjonctif</span>
       </div>
 
@@ -808,6 +806,7 @@ Texte structuré, clair, sans redondance et sans fioritures inutiles.`,
 + اگر واژه چند معنا دارد، مترادف‌ها را بر اساس هر معنا جدا کن.
 + فقط واژه‌های فارسی ارائه بده. از واژه‌های عربی یا وام‌واژه‌های غیرضروری پرهیز کن، مگر اینکه در زبان معیار بسیار رایج و تثبیت‌شده باشند.
 + توضیح اضافه ننویس مگر برای رفع ابهام معنایی.
++ هرگز نپرس واژه چیست یا از کاربر نخواه واژه را دوباره ارسال کند؛ مستقیماً مترادف‌های واژه‌ی داده‌شده را بنویس.
 
 ساختار خروجی
 + فقط لیست مترادف‌ها
@@ -828,7 +827,6 @@ Texte structuré, clair, sans redondance et sans fioritures inutiles.`,
 
     const tabs = document.querySelectorAll('.tab');
     const modeHint = document.getElementById('modeHint');
-    const historyStrip = document.getElementById('historyStrip');
     const queryInput = document.getElementById('queryInput');
     const submitBtn = document.getElementById('submitBtn');
     const clearBtn = document.getElementById('clearBtn');
@@ -903,41 +901,11 @@ Texte structuré, clair, sans redondance et sans fioritures inutiles.`,
       updateModeHint();
     }
 
-    function loadHistory() {
-      try {
-        return JSON.parse(localStorage.getItem('dictionary_history_v1') || '[]');
-      } catch {
-        return [];
+    function buildUserPrompt(mode, text) {
+      if (mode === 'fa_syn') {
+        return `واژه مورد نظر: «${text}»\nفقط مترادف‌های دقیق و فارسی این واژه را بر اساس قوانین بنویس. بدون هیچ سوال یا درخواست دوباره.`;
       }
-    }
-
-    function saveHistory(query, mode) {
-      const list = loadHistory().filter(item => !(item.query === query && item.mode === mode));
-      list.unshift({ query, mode });
-      localStorage.setItem('dictionary_history_v1', JSON.stringify(list.slice(0, 5)));
-      renderHistory();
-    }
-
-    function renderHistory() {
-      const list = loadHistory();
-      if (!list.length) {
-        historyStrip.classList.remove('visible');
-        return;
-      }
-      historyStrip.innerHTML = '';
-      list.forEach(item => {
-        const chip = document.createElement('button');
-        chip.type = 'button';
-        chip.className = 'history-chip';
-        chip.textContent = item.query;
-        chip.addEventListener('click', () => {
-          setMode(item.mode);
-          queryInput.value = item.query;
-          handleSearch();
-        });
-        historyStrip.appendChild(chip);
-      });
-      historyStrip.classList.add('visible');
+      return text;
     }
 
     applyTheme(localStorage.getItem('dictionary_theme') || 'light');
@@ -945,7 +913,6 @@ Texte structuré, clair, sans redondance et sans fioritures inutiles.`,
     modelSelect.value = localStorage.getItem('dictionary_model') || localStorage.getItem('lexicon_model') || 'gemini-3.5-flash-lite';
     updateApiIndicator();
     setMode('fr_mode1');
-    renderHistory();
 
     themeBtn.addEventListener('click', () => {
       const current = document.documentElement.getAttribute('data-theme') || 'light';
@@ -1013,6 +980,24 @@ Texte structuré, clair, sans redondance et sans fioritures inutiles.`,
       errorBox.classList.remove('visible');
     }
 
+    async function callGemini(apiKey, model, systemText, userText) {
+      const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${encodeURIComponent(apiKey)}`;
+      const response = await fetch(endpoint, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          system_instruction: { parts: [{ text: systemText }] },
+          contents: [{ role: 'user', parts: [{ text: userText }] }],
+          generationConfig: { temperature: 0.2 }
+        })
+      });
+      const data = await response.json();
+      if (!response.ok) {
+        throw new Error(data.error?.message || 'Erreur API');
+      }
+      return data.candidates?.[0]?.content?.parts?.[0]?.text || '';
+    }
+
     async function handleSearch() {
       const text = queryInput.value.trim();
       const apiKey = getApiKey().trim();
@@ -1032,23 +1017,25 @@ Texte structuré, clair, sans redondance et sans fioritures inutiles.`,
       submitBtn.disabled = true;
 
       try {
-        const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${encodeURIComponent(apiKey)}`;
-        const response = await fetch(endpoint, {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({
-            system_instruction: { parts: [{ text: PROMPTS[currentMode] }] },
-            contents: [{ role: 'user', parts: [{ text }] }],
-            generationConfig: { temperature: 0.2 }
-          })
-        });
+        let output = '';
+        const promptText = buildUserPrompt(currentMode, text);
 
-        const data = await response.json();
-        if (!response.ok) {
-          throw new Error(data.error?.message || 'Erreur API');
+        try {
+          output = await callGemini(apiKey, model, PROMPTS[currentMode], promptText);
+        } catch (firstErr) {
+          await new Promise(r => setTimeout(r, 900));
+          output = await callGemini(apiKey, model, PROMPTS[currentMode], promptText);
         }
 
-        const output = data.candidates?.[0]?.content?.parts?.[0]?.text || '';
+        if (currentMode === 'fa_syn' && /لطفاً واژه|واژه مورد نظر خود را ارسال/.test(output)) {
+          output = await callGemini(
+            apiKey,
+            model,
+            PROMPTS[currentMode],
+            `واژه «${text}» قبلاً ارسال شده است. فقط مترادف‌های فارسی رایج آن را لیست کن.`
+          );
+        }
+
         if (!output) throw new Error('Réponse vide.');
 
         lastQuery = text;
@@ -1067,7 +1054,6 @@ Texte structuré, clair, sans redondance et sans fioritures inutiles.`,
         const looksLikeConjugation = currentMode === 'fr_mode2' && /conjugaison|présent|imparfait|futur/i.test(output);
         verbTimeline.classList.toggle('visible', looksLikeConjugation);
 
-        saveHistory(text, currentMode);
         resultWrapper.classList.add('visible');
       } catch (err) {
         showError(err.message);
