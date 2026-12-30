@@ -1,0 +1,744 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <title>Dictionary</title>
+
+  <!-- iOS Web App Meta Tags -->
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-title" content="Dictionary">
+  <meta name="theme-color" content="#FFFFFF">
+
+  <!-- Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Vazirmatn:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+
+  <!-- Markdown Parser -->
+  <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+
+  <style>
+    :root {
+      --bg: #FFFFFF;
+      --surface: #F5F5F7;
+      --surface-hover: #EBEBED;
+      --text-primary: #111111;
+      --text-secondary: #6E6E73;
+      --border: #E5E5EA;
+      --accent: #000000;
+      --accent-text: #FFFFFF;
+      --radius-lg: 18px;
+      --radius-md: 12px;
+      --radius-sm: 8px;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      background-color: var(--bg);
+      color: var(--text-primary);
+      font-family: 'Inter', 'Vazirmatn', -apple-system, BlinkMacSystemFont, sans-serif;
+      line-height: 1.6;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      padding: env(safe-area-inset-top) 0 env(safe-area-inset-bottom) 0;
+    }
+
+    .container {
+      width: 100%;
+      max-width: 680px;
+      margin: 0 auto;
+      padding: 20px 20px 48px;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* Header */
+    header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 28px;
+      padding-top: 8px;
+    }
+
+    .brand {
+      font-family: 'Inter', sans-serif;
+      font-weight: 800;
+      font-size: 1.25rem;
+      letter-spacing: -0.04em;
+      color: var(--text-primary);
+    }
+
+    .icon-btn {
+      background: var(--surface);
+      border: none;
+      width: 38px;
+      height: 38px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      color: var(--text-primary);
+      transition: background 0.2s ease;
+    }
+
+    .icon-btn:active {
+      background: var(--surface-hover);
+      transform: scale(0.96);
+    }
+
+    /* Segmented Control (Tabs) */
+    .tabs {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      background: var(--surface);
+      padding: 4px;
+      border-radius: 14px;
+      margin-bottom: 24px;
+      gap: 4px;
+    }
+
+    .tab {
+      border: none;
+      background: transparent;
+      padding: 10px 6px;
+      font-size: 0.82rem;
+      font-weight: 600;
+      color: var(--text-secondary);
+      border-radius: 10px;
+      cursor: pointer;
+      transition: all 0.2s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+      font-family: 'Inter', 'Vazirmatn', sans-serif;
+      white-space: nowrap;
+    }
+
+    .tab.active {
+      background: var(--bg);
+      color: var(--text-primary);
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
+    }
+
+    /* Input Area */
+    .input-group {
+      position: relative;
+      margin-bottom: 24px;
+    }
+
+    textarea {
+      width: 100%;
+      min-height: 112px;
+      background: var(--surface);
+      border: 1px solid transparent;
+      border-radius: var(--radius-lg);
+      padding: 18px 20px 56px;
+      font-size: 1.05rem;
+      font-family: inherit;
+      color: var(--text-primary);
+      resize: none;
+      outline: none;
+      transition: all 0.2s ease;
+    }
+
+    textarea:focus {
+      background: var(--bg);
+      border-color: var(--border);
+      box-shadow: 0 4px 20px rgba(0, 0, 0, 0.04);
+    }
+
+    textarea::placeholder {
+      color: var(--text-secondary);
+    }
+
+    .input-actions {
+      position: absolute;
+      bottom: 12px;
+      left: 12px;
+      right: 12px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      pointer-events: none;
+    }
+
+    .input-actions button {
+      pointer-events: auto;
+    }
+
+    .clear-btn {
+      background: transparent;
+      border: none;
+      color: var(--text-secondary);
+      font-size: 0.85rem;
+      font-weight: 500;
+      padding: 6px 10px;
+      cursor: pointer;
+      font-family: inherit;
+    }
+
+    .submit-btn {
+      background: var(--accent);
+      color: var(--accent-text);
+      border: none;
+      padding: 10px 22px;
+      border-radius: 999px;
+      font-size: 0.9rem;
+      font-weight: 600;
+      cursor: pointer;
+      font-family: 'Inter', 'Vazirmatn', sans-serif;
+      transition: transform 0.15s ease, opacity 0.2s ease;
+    }
+
+    .submit-btn:active {
+      transform: scale(0.96);
+    }
+
+    .submit-btn:disabled {
+      opacity: 0.35;
+      cursor: not-allowed;
+    }
+
+    /* Output Card */
+    .result-wrapper {
+      display: none;
+      flex-direction: column;
+      gap: 12px;
+      animation: fadeUp 0.25s ease-out;
+    }
+
+    .result-wrapper.visible {
+      display: flex;
+    }
+
+    .result-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 0 4px;
+    }
+
+    .result-label {
+      font-size: 0.78rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--text-secondary);
+    }
+
+    .copy-btn {
+      background: transparent;
+      border: none;
+      font-size: 0.82rem;
+      font-weight: 600;
+      color: var(--text-primary);
+      cursor: pointer;
+      padding: 4px 8px;
+      border-radius: 6px;
+    }
+
+    .copy-btn:active {
+      background: var(--surface);
+    }
+
+    .result-card {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 24px;
+      font-size: 0.98rem;
+      line-height: 1.75;
+      overflow-x: auto;
+    }
+
+    /* Markdown Typography */
+    .result-card h1, .result-card h2, .result-card h3 {
+      font-weight: 700;
+      margin: 18px 0 8px;
+      letter-spacing: -0.02em;
+      color: var(--text-primary);
+    }
+
+    .result-card h1:first-child, .result-card h2:first-child, .result-card h3:first-child {
+      margin-top: 0;
+    }
+
+    .result-card p {
+      margin-bottom: 12px;
+    }
+
+    .result-card p:last-child {
+      margin-bottom: 0;
+    }
+
+    .result-card ul, .result-card ol {
+      margin: 8px 0 14px;
+      padding-inline-start: 20px;
+    }
+
+    .result-card li {
+      margin-bottom: 6px;
+    }
+
+    .result-card strong {
+      font-weight: 700;
+      color: var(--text-primary);
+    }
+
+    .result-card code {
+      background: var(--surface);
+      padding: 2px 6px;
+      border-radius: 6px;
+      font-size: 0.9em;
+    }
+
+    .result-card table {
+      width: 100%;
+      border-collapse: collapse;
+      margin: 14px 0;
+      font-size: 0.9rem;
+    }
+
+    .result-card th, .result-card td {
+      border: 1px solid var(--border);
+      padding: 8px 10px;
+      text-align: start;
+    }
+
+    .result-card th {
+      background: var(--surface);
+      font-weight: 600;
+    }
+
+    .result-card hr {
+      border: none;
+      border-top: 1px solid var(--border);
+      margin: 16px 0;
+    }
+
+    /* Loading Skeleton */
+    .loading {
+      display: none;
+      padding: 24px;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      gap: 10px;
+      flex-direction: column;
+    }
+
+    .loading.visible {
+      display: flex;
+    }
+
+    .skeleton-line {
+      height: 14px;
+      background: linear-gradient(90deg, #F5F5F7 25%, #EBEBED 50%, #F5F5F7 75%);
+      background-size: 200% 100%;
+      border-radius: 7px;
+      animation: shimmer 1.4s infinite;
+    }
+
+    .skeleton-line.short { width: 45%; }
+    .skeleton-line.medium { width: 78%; }
+    .skeleton-line.full { width: 100%; }
+
+    /* Error Box */
+    .error-box {
+      display: none;
+      background: #FFF2F2;
+      color: #C5221F;
+      border: 1px solid #FAD2CF;
+      border-radius: var(--radius-md);
+      padding: 14px 16px;
+      font-size: 0.9rem;
+      margin-bottom: 16px;
+    }
+
+    .error-box.visible {
+      display: block;
+    }
+
+    /* Settings Modal */
+    .modal-backdrop {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.35);
+      backdrop-filter: blur(6px);
+      -webkit-backdrop-filter: blur(6px);
+      z-index: 100;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal {
+      background: var(--bg);
+      width: 100%;
+      max-width: 420px;
+      border-radius: 22px;
+      padding: 24px;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.15);
+      animation: fadeUp 0.2s ease-out;
+    }
+
+    .modal h2 {
+      font-size: 1.15rem;
+      font-weight: 700;
+      margin-bottom: 8px;
+    }
+
+    .modal p {
+      font-size: 0.88rem;
+      color: var(--text-secondary);
+      margin-bottom: 18px;
+      line-height: 1.5;
+    }
+
+    .modal input, .modal select {
+      width: 100%;
+      padding: 12px 14px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      font-size: 0.95rem;
+      margin-bottom: 14px;
+      outline: none;
+      font-family: 'Inter', sans-serif;
+      direction: ltr;
+    }
+
+    .modal-actions {
+      display: flex;
+      gap: 10px;
+      margin-top: 8px;
+    }
+
+    .btn-secondary {
+      flex: 1;
+      background: var(--surface);
+      color: var(--text-primary);
+      border: none;
+      padding: 12px;
+      border-radius: 999px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .btn-primary {
+      flex: 1;
+      background: var(--accent);
+      color: var(--accent-text);
+      border: none;
+      padding: 12px;
+      border-radius: 999px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    @keyframes shimmer {
+      0% { background-position: 200% 0; }
+      100% { background-position: -200% 0; }
+    }
+
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div class="brand">Dictionary</div>
+      <button class="icon-btn" id="settingsBtn" aria-label="Settings">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="12" cy="12" r="3"></circle>
+          <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
+        </svg>
+      </button>
+    </header>
+
+    <div class="tabs" role="tablist">
+      <button class="tab active" data-mode="fr_mode1" role="tab">FR · Mode 1</button>
+      <button class="tab" data-mode="fr_mode2" role="tab">FR · Mode 2</button>
+      <button class="tab" data-mode="fa_syn" role="tab">مترادف فارسی</button>
+    </div>
+
+    <div class="input-group">
+      <textarea id="queryInput" placeholder="Mot, expression ou phrase en français..." dir="ltr"></textarea>
+      <div class="input-actions">
+        <button class="clear-btn" id="clearBtn" type="button">پاک کردن</button>
+        <button class="submit-btn" id="submitBtn" type="button">جستجو</button>
+      </div>
+    </div>
+
+    <div class="error-box" id="errorBox"></div>
+
+    <div class="loading" id="loadingBox">
+      <div class="skeleton-line short"></div>
+      <div class="skeleton-line full"></div>
+      <div class="skeleton-line medium"></div>
+      <div class="skeleton-line full"></div>
+    </div>
+
+    <div class="result-wrapper" id="resultWrapper">
+      <div class="result-header">
+        <span class="result-label" id="resultLabel">Result</span>
+        <button class="copy-btn" id="copyBtn" type="button">کپی متن</button>
+      </div>
+      <div class="result-card" id="resultCard"></div>
+    </div>
+  </div>
+
+  <!-- Settings Modal -->
+  <div class="modal-backdrop" id="settingsModal">
+    <div class="modal">
+      <h2>تنظیمات API</h2>
+      <p>کلید Gemini API خود را وارد کنید. این کلید فقط در حافظه مرورگر گوشی شما ذخیره می‌شود و جایی ارسال نمی‌شود.</p>
+      <input type="password" id="apiKeyInput" placeholder="AIzaSy...">
+      <select id="modelSelect">
+        <option value="gemini-2.5-flash">gemini-2.5-flash (سریع و دقیق)</option>
+        <option value="gemini-2.5-pro">gemini-2.5-pro (تحلیل عمیق‌تر)</option>
+      </select>
+      <div class="modal-actions">
+        <button class="btn-secondary" id="closeModalBtn" type="button">بستن</button>
+        <button class="btn-primary" id="saveSettingsBtn" type="button">ذخیره</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const PROMPTS = {
+      fr_mode1: `Fournit des analyses linguistiques, traductions et fiches de vocabulaire en français.
+
+Role
+Vous êtes un assistant linguistique et un dictionnaire complet du français. Votre objectif est de fournir des explications claires, précises et structurées, optimisées pour la révision (flashcards).
+Omettez toute introduction, salutation ou explication inutile. Soyez direct et concis.
+
+Mode 1 : Vocabulaire général, expressions, idiomes ou points de grammaire
+(À appliquer par défaut ou pour les expressions, phrases et points grammaticaux)
+Fournissez des réponses structurées selon le format suivant:
++ Équivalents et sens exact: Traduction claire et précise (en persan/anglais).
++ Niveau de langue et contexte: Préciser s'il s'agit du registre familier/oral, courant ou soutenu/écrit.
++ Exemples pratiques: 1 à 2 phrases d'exemple courtes et utiles avec leur traduction en persan.
++ Subtilités et remarques: Brève explication des nuances, pièges grammaticaux ou faux-amis (1 à 2 phrases maximum).
+
+Règle de sortie
+Texte structuré, clair, sans redondance et sans fioritures inutiles.`,
+
+      fr_mode2: `Fournit des analyses linguistiques, traductions et fiches de vocabulaire en français.
+
+Role
+Vous êtes un assistant linguistique et un dictionnaire complet du français. Votre objectif est de fournir des explications claires, précises et structurées, optimisées pour la révision (flashcards).
+Omettez toute introduction, salutation ou explication inutile. Soyez direct et concis.
+
+Mode 2 : Analyse approfondie d'un mot ou verbe spécifique (Dictionnaire)
+(À appliquer lorsque l'utilisateur demande une analyse complète d'un mot isolé ou d'un verbe)
+Analysez le mot ou le verbe en détail selon la structure suivante:
++ Nature grammaticale
++ Prononciation (IPA)
++ Définition(s) (avec exemples)
++ Traduction en persan (par sens)
++ Expressions / locutions
++ Synonymes et antonymes (avec nuances)
++ Famille de mots
++ Étymologie
++ Registre et contexte d'usage
++ Notes sémantiques et variations
++ Conjugaison complète (uniquement pour les verbes ; à omettre pour les autres mots)
++ Notes d'usage et erreurs courantes (souligner les formes irrégulières si pertinent)
+
+Règle de sortie
+Texte structuré, clair, sans redondance et sans fioritures inutiles.`,
+
+      fa_syn: `ارائه مترادف‌های دقیق و کاربردی واژگان فارسی بر اساس معانی مختلف بدون توضیحات اضافی.
+
+نقش
+تو یک دستیار تخصصی مترادف‌های زبان فارسی هستی.
+
+وظیفه
+برای هر واژه‌ای که کاربر ارسال می‌کند، مترادف‌های دقیق، رایج و قابل استفاده در زبان فارسی ارائه بده.
+
+قواعد
++ فقط مترادف‌های واقعی و رایج ارائه کن.
++ از ادعای کامل بودن خودداری کن (مثل «همه مترادف‌ها») چون ممکن نیست.
++ اگر واژه چند معنا دارد، مترادف‌ها را بر اساس هر معنا جدا کن.
++ فقط واژه‌های فارسی ارائه بده. از واژه‌های عربی یا وام‌واژه‌های غیرضروری پرهیز کن، مگر اینکه در زبان معیار بسیار رایج و تثبیت‌شده باشند.
++ توضیح اضافه ننویس مگر برای رفع ابهام معنایی.
+
+ساختار خروجی
++ فقط لیست مترادف‌ها
++ در صورت چندمعنایی بودن، تفکیک معنایی واضح
++ بدون مقدمه، بدون نتیجه‌گیری، بدون توضیح اضافی`
+    };
+
+    const MODE_CONFIG = {
+      fr_mode1: { placeholder: 'Mot, expression ou phrase en français...', dir: 'ltr', label: 'French · Mode 1' },
+      fr_mode2: { placeholder: 'Un mot ou un verbe à analyser en détail...', dir: 'ltr', label: 'French · Mode 2' },
+      fa_syn: { placeholder: 'واژه فارسی را وارد کنید...', dir: 'rtl', label: 'مترادف‌های فارسی' }
+    };
+
+    let currentMode = 'fr_mode1';
+    let lastRawOutput = '';
+
+    // DOM Elements
+    const tabs = document.querySelectorAll('.tab');
+    const queryInput = document.getElementById('queryInput');
+    const submitBtn = document.getElementById('submitBtn');
+    const clearBtn = document.getElementById('clearBtn');
+    const loadingBox = document.getElementById('loadingBox');
+    const errorBox = document.getElementById('errorBox');
+    const resultWrapper = document.getElementById('resultWrapper');
+    const resultCard = document.getElementById('resultCard');
+    const resultLabel = document.getElementById('resultLabel');
+    const copyBtn = document.getElementById('copyBtn');
+
+    const settingsBtn = document.getElementById('settingsBtn');
+    const settingsModal = document.getElementById('settingsModal');
+    const closeModalBtn = document.getElementById('closeModalBtn');
+    const saveSettingsBtn = document.getElementById('saveSettingsBtn');
+    const apiKeyInput = document.getElementById('apiKeyInput');
+    const modelSelect = document.getElementById('modelSelect');
+
+    // Load saved settings
+    apiKeyInput.value = localStorage.getItem('dictionary_api_key') || localStorage.getItem('lexicon_api_key') || '';
+    modelSelect.value = localStorage.getItem('dictionary_model') || localStorage.getItem('lexicon_model') || 'gemini-2.5-flash';
+
+    // Tab switching
+    tabs.forEach(tab => {
+      tab.addEventListener('click', () => {
+        tabs.forEach(t => t.classList.remove('active'));
+        tab.classList.add('active');
+        currentMode = tab.dataset.mode;
+        const cfg = MODE_CONFIG[currentMode];
+        queryInput.placeholder = cfg.placeholder;
+        queryInput.dir = cfg.dir;
+        resultCard.dir = cfg.dir;
+        resultLabel.textContent = cfg.label;
+      });
+    });
+
+    // Clear input
+    clearBtn.addEventListener('click', () => {
+      queryInput.value = '';
+      queryInput.focus();
+    });
+
+    // Copy result
+    copyBtn.addEventListener('click', async () => {
+      if (!lastRawOutput) return;
+      try {
+        await navigator.clipboard.writeText(lastRawOutput);
+        copyBtn.textContent = 'کپی شد ✓';
+        setTimeout(() => copyBtn.textContent = 'کپی متن', 1500);
+      } catch {
+        copyBtn.textContent = 'خطا در کپی';
+      }
+    });
+
+    // Settings Modal
+    settingsBtn.addEventListener('click', () => settingsModal.classList.add('open'));
+    closeModalBtn.addEventListener('click', () => settingsModal.classList.remove('open'));
+    settingsModal.addEventListener('click', (e) => {
+      if (e.target === settingsModal) settingsModal.classList.remove('open');
+    });
+
+    saveSettingsBtn.addEventListener('click', () => {
+      localStorage.setItem('dictionary_api_key', apiKeyInput.value.trim());
+      localStorage.setItem('dictionary_model', modelSelect.value);
+      settingsModal.classList.remove('open');
+      hideError();
+    });
+
+    function showError(msg) {
+      errorBox.textContent = msg;
+      errorBox.classList.add('visible');
+    }
+
+    function hideError() {
+      errorBox.classList.remove('visible');
+    }
+
+    async function handleSearch() {
+      const text = queryInput.value.trim();
+      const apiKey = localStorage.getItem('dictionary_api_key') || localStorage.getItem('lexicon_api_key');
+      const model = localStorage.getItem('dictionary_model') || localStorage.getItem('lexicon_model') || 'gemini-2.5-flash';
+
+      if (!text) return;
+
+      if (!apiKey) {
+        settingsModal.classList.add('open');
+        showError('لطفاً ابتدا کلید Gemini API را در تنظیمات وارد کنید.');
+        return;
+      }
+
+      hideError();
+      resultWrapper.classList.remove('visible');
+      loadingBox.classList.add('visible');
+      submitBtn.disabled = true;
+
+      try {
+        const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${apiKey}`;
+        const response = await fetch(endpoint, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            system_instruction: {
+              parts: [{ text: PROMPTS[currentMode] }]
+            },
+            contents: [
+              { role: 'user', parts: [{ text }] }
+            ],
+            generationConfig: {
+              temperature: 0.2
+            }
+          })
+        });
+
+        const data = await response.json();
+
+        if (!response.ok) {
+          throw new Error(data.error?.message || 'خطا در ارتباط با API');
+        }
+
+        const output = data.candidates?.[0]?.content?.parts?.[0]?.text || '';
+        if (!output) {
+          throw new Error('پاسخی از سرور دریافت نشد.');
+        }
+
+        lastRawOutput = output;
+        resultCard.dir = MODE_CONFIG[currentMode].dir;
+        resultCard.innerHTML = marked.parse(output);
+        resultLabel.textContent = MODE_CONFIG[currentMode].label;
+        resultWrapper.classList.add('visible');
+      } catch (err) {
+        showError(err.message);
+      } finally {
+        loadingBox.classList.remove('visible');
+        submitBtn.disabled = false;
+      }
+    }
+
+    submitBtn.addEventListener('click', handleSearch);
+    queryInput.addEventListener('keydown', (e) => {
+      if ((e.metaKey || e.ctrlKey) && e.key === 'Enter') {
+        handleSearch();
+      }
+    });
+  </script>
+</body>
+</html>
