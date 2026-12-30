@@ -1,1043 +1,464 @@
 <!DOCTYPE html>
-<html lang="fr" dir="ltr" data-theme="light">
+<html lang="fr">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
   <title>Dictionary</title>
 
-  <!-- iOS Web App Meta Tags -->
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="default">
   <meta name="apple-mobile-web-app-title" content="Dictionary">
-  <meta name="theme-color" content="#D5CFC4">
+  <meta name="color-scheme" content="light dark">
+  <meta name="theme-color" content="#D5CFC4" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#1A1A1A" media="(prefers-color-scheme: dark)">
 
-  <!-- Fonts -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Vazirmatn:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Vazirmatn:wght@400;500;600;700&display=swap" rel="stylesheet">
 
-  <!-- Markdown Parser -->
-  <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/marked@18.4.1/lib/marked.umd.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/dompurify@3.5.1/dist/purify.min.js"></script>
 
   <style>
-    :root,
-    :root[data-theme="light"] {
+    :root {
       --bg: #D5CFC4;
       --surface: #C9C2B6;
       --surface-hover: #BEB6A8;
-      --text-primary: #1A1A1A;
-      --text-secondary: #4A4844;
+      --text: #1A1A1A;
+      --text-soft: #4A4844;
       --border: #B5AEA1;
-      --accent: #1A1A1A;
-      --accent-text: #D5CFC4;
-      --accent-muted: #5C5549;
-      --accent-muted-soft: rgba(92, 85, 73, 0.14);
-      --accent-slate: #4F5D66;
-      --shadow-card: 0 2px 8px rgba(26, 26, 26, 0.08);
-      --shadow-focus: 0 4px 20px rgba(26, 26, 26, 0.07);
-      --modal-backdrop: rgba(26, 26, 26, 0.45);
+      --line: rgba(181, 174, 161, 0.35);
+      --muted: #5C5549;
+      --muted-soft: rgba(92, 85, 73, 0.14);
+      --slate: #4F5D66;
+      --shadow: rgba(26, 26, 26, 0.08);
+      --backdrop: rgba(26, 26, 26, 0.45);
       --error-bg: #E5C7C2;
       --error-border: #B67D74;
       --error-text: #591C16;
-      --shimmer-a: #C9C2B6;
-      --shimmer-b: #DDD7CC;
-      --radius-lg: 16px;
-      --radius-md: 12px;
-      --radius-sm: 8px;
+      --shimmer: #DDD7CC;
     }
 
-    :root[data-theme="dark"] {
-      --bg: #1A1A1A;
-      --surface: #262626;
-      --surface-hover: #323232;
-      --text-primary: #D5CFC4;
-      --text-secondary: #A6A096;
-      --border: #383838;
-      --accent: #D5CFC4;
-      --accent-text: #1A1A1A;
-      --accent-muted: #8C8272;
-      --accent-muted-soft: rgba(140, 130, 114, 0.18);
-      --accent-slate: #7D919E;
-      --shadow-card: 0 2px 8px rgba(0, 0, 0, 0.35);
-      --shadow-focus: 0 4px 20px rgba(0, 0, 0, 0.3);
-      --modal-backdrop: rgba(0, 0, 0, 0.65);
-      --error-bg: #3A2220;
-      --error-border: #7A3E38;
-      --error-text: #F2C4BE;
-      --shimmer-a: #262626;
-      --shimmer-b: #343434;
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --bg: #1A1A1A;
+        --surface: #262626;
+        --surface-hover: #323232;
+        --text: #D5CFC4;
+        --text-soft: #A6A096;
+        --border: #383838;
+        --line: rgba(255, 255, 255, 0.06);
+        --muted: #8C8272;
+        --muted-soft: rgba(140, 130, 114, 0.18);
+        --slate: #7D919E;
+        --shadow: rgba(0, 0, 0, 0.35);
+        --backdrop: rgba(0, 0, 0, 0.65);
+        --error-bg: #3A2220;
+        --error-border: #7A3E38;
+        --error-text: #F2C4BE;
+        --shimmer: #343434;
+      }
     }
 
-    * {
-      box-sizing: border-box;
-      margin: 0;
-      padding: 0;
-      -webkit-tap-highlight-color: transparent;
-    }
-
-    html {
-      scroll-behavior: smooth;
-    }
+    * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
 
     body {
-      background-color: var(--bg);
-      color: var(--text-primary);
-      font-family: 'Inter', 'Vazirmatn', -apple-system, BlinkMacSystemFont, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      font-family: 'Inter', 'Vazirmatn', -apple-system, sans-serif;
       line-height: 1.6;
-      min-height: 100vh;
-      display: flex;
-      flex-direction: column;
-      padding: env(safe-area-inset-top) 0 env(safe-area-inset-bottom) 0;
-      transition: background-color 0.2s ease, color 0.2s ease;
+      padding: env(safe-area-inset-top) 0 env(safe-area-inset-bottom);
     }
 
-    .container {
-      width: 100%;
-      max-width: 680px;
-      margin: 0 auto;
-      padding: 20px 20px 48px;
-      flex: 1;
-      display: flex;
-      flex-direction: column;
-    }
+    button, input, textarea { font-family: inherit; color: inherit; }
+    button { cursor: pointer; }
+    [hidden] { display: none !important; }
 
-    header {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      margin-bottom: 22px;
-      padding-top: 8px;
-    }
+    .container { max-width: 680px; margin: 0 auto; padding: 20px 20px 48px; }
 
-    .brand {
-      font-family: 'Inter', sans-serif;
-      font-weight: 800;
-      font-size: 1.25rem;
-      letter-spacing: -0.04em;
-      color: var(--text-primary);
-    }
-
-    .header-actions {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-    }
+    header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 22px; padding-top: 8px; }
+    .brand { font-weight: 800; font-size: 1.25rem; letter-spacing: -0.04em; }
 
     .icon-btn {
       position: relative;
-      background: var(--surface);
-      border: 1px solid var(--border);
+      display: grid;
+      place-items: center;
       width: 38px;
       height: 38px;
+      background: var(--surface);
+      border: 1px solid var(--border);
       border-radius: 50%;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      cursor: pointer;
-      color: var(--text-primary);
-      transition: background 0.2s ease, transform 0.15s ease;
     }
+    .icon-btn:active { background: var(--surface-hover); }
 
-    .icon-btn:active {
-      background: var(--surface-hover);
-      transform: scale(0.96);
-    }
-
-    .api-dot {
-      position: absolute;
-      top: 4px;
-      right: 4px;
-      width: 7px;
-      height: 7px;
-      border-radius: 50%;
-      background: var(--text-secondary);
-      opacity: 0.45;
-    }
-
-    .api-dot.ready {
-      background: var(--text-primary);
-      opacity: 1;
-    }
+    .api-dot { position: absolute; top: 4px; right: 4px; width: 7px; height: 7px; border-radius: 50%; background: var(--text-soft); opacity: 0.45; }
+    .api-dot.ready { background: var(--text); opacity: 1; }
 
     .tabs {
       display: grid;
       grid-template-columns: repeat(3, 1fr);
+      gap: 4px;
+      padding: 4px;
+      margin-bottom: 12px;
       background: var(--surface);
       border: 1px solid var(--border);
-      padding: 4px;
       border-radius: 14px;
-      margin-bottom: 12px;
-      gap: 4px;
     }
+    .tab { padding: 10px 6px; background: none; border: none; border-radius: 10px; font-size: 0.82rem; font-weight: 600; color: var(--text-soft); white-space: nowrap; }
+    .tab.active { background: var(--bg); color: var(--text); box-shadow: 0 2px 8px var(--shadow); }
 
-    .tab {
-      border: none;
-      background: transparent;
-      padding: 10px 6px;
-      font-size: 0.82rem;
-      font-weight: 600;
-      color: var(--text-secondary);
-      border-radius: 10px;
-      cursor: pointer;
-      transition: all 0.2s cubic-bezier(0.25, 0.46, 0.45, 0.94);
-      font-family: 'Inter', 'Vazirmatn', sans-serif;
-      white-space: nowrap;
-    }
+    .mode-hint { display: flex; justify-content: space-between; align-items: center; min-height: 20px; margin-bottom: 12px; padding: 0 4px; font-size: 0.78rem; color: var(--text-soft); }
+    .mode-hint button { white-space: nowrap; background: none; border: none; color: var(--text); font-size: inherit; font-weight: 600; text-decoration: underline; text-underline-offset: 3px; }
 
-    .tab.active {
-      background: var(--bg);
-      color: var(--text-primary);
-      box-shadow: var(--shadow-card);
-    }
-
-    .mode-hint {
-      min-height: 20px;
-      font-size: 0.78rem;
-      color: var(--text-secondary);
-      margin-bottom: 12px;
-      padding: 0 4px;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-    }
-
-    .mode-hint-btn {
-      background: none;
-      border: none;
-      color: var(--text-primary);
-      font-size: 0.78rem;
-      font-weight: 600;
-      text-decoration: underline;
-      text-underline-offset: 3px;
-      cursor: pointer;
-      font-family: inherit;
-    }
-
-    .input-group {
-      position: relative;
-      margin-bottom: 22px;
-    }
+    .input-group { position: relative; margin-bottom: 22px; }
 
     textarea {
       width: 100%;
       min-height: 108px;
+      padding: 18px 20px 56px;
       background: var(--surface);
       border: 1px solid var(--border);
-      border-radius: var(--radius-lg);
-      padding: 18px 20px 56px;
+      border-radius: 16px;
       font-size: 1.05rem;
-      font-family: inherit;
-      color: var(--text-primary);
       resize: none;
       outline: none;
-      transition: all 0.2s ease;
     }
+    textarea:focus { background: var(--bg); border-color: var(--text); }
+    textarea::placeholder { color: var(--text-soft); }
 
-    textarea:focus {
-      background: var(--bg);
-      border-color: var(--text-primary);
-      box-shadow: var(--shadow-focus);
-    }
+    .input-actions { position: absolute; bottom: 14px; left: 14px; right: 14px; display: flex; justify-content: space-between; align-items: center; }
+    .clear-btn { padding: 6px 10px; background: none; border: none; color: var(--text-soft); font-size: 0.85rem; font-weight: 500; }
+    .submit-btn { padding: 5px 14px; background: var(--text); color: var(--bg); border: none; border-radius: 999px; font-size: 0.8rem; font-weight: 600; }
+    .submit-btn:disabled { opacity: 0.35; }
 
-    textarea::placeholder {
-      color: var(--text-secondary);
-    }
+    .result { display: flex; flex-direction: column; gap: 10px; }
+    .result-header { display: flex; justify-content: space-between; align-items: center; gap: 8px; padding-bottom: 10px; border-bottom: 1px solid var(--border); }
+    .result-meta { display: flex; align-items: baseline; gap: 10px; min-width: 0; }
+    .result-label { font-size: 0.7rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.08em; color: var(--slate); white-space: nowrap; }
+    .result-query { font-size: 1.08rem; font-weight: 700; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .result-actions { display: flex; gap: 4px; flex-shrink: 0; }
 
-    .input-actions {
-      position: absolute;
-      bottom: 12px;
-      left: 14px;
-      right: 14px;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      pointer-events: none;
-    }
+    .tool-btn { padding: 5px 9px; background: none; border: 1px solid transparent; border-radius: 8px; font-size: 0.78rem; font-weight: 600; }
+    .tool-btn.active { background: var(--muted-soft); border-color: var(--muted); }
 
-    .input-actions button {
-      pointer-events: auto;
-    }
+    .section-nav { display: flex; gap: 6px; padding: 4px 0; overflow-x: auto; scrollbar-width: none; }
+    .nav-pill { flex: none; padding: 4px 10px; background: none; border: 1px solid var(--border); border-radius: 999px; font-size: 0.74rem; font-weight: 600; color: var(--text-soft); }
+    .nav-pill.active { background: var(--muted-soft); border-color: var(--muted); color: var(--text); }
 
-    .clear-btn {
-      background: transparent;
-      border: none;
-      color: var(--text-secondary);
-      font-size: 0.85rem;
-      font-weight: 500;
-      padding: 6px 10px;
-      cursor: pointer;
-      font-family: inherit;
-    }
-
-    .submit-btn {
-      background: var(--accent);
-      color: var(--accent-text);
-      border: none;
-      padding: 10px 22px;
-      border-radius: 999px;
-      font-size: 0.9rem;
-      font-weight: 600;
-      cursor: pointer;
-      font-family: 'Inter', sans-serif;
-      transition: transform 0.15s ease, opacity 0.2s ease;
-    }
-
-    .submit-btn:active {
-      transform: scale(0.96);
-    }
-
-    .submit-btn:disabled {
-      opacity: 0.35;
-      cursor: not-allowed;
-    }
-
-    .result-wrapper {
-      display: none;
-      flex-direction: column;
-      gap: 10px;
-      animation: fadeUp 0.22s ease-out;
-    }
-
-    .result-wrapper.visible {
-      display: flex;
-    }
-
-    .result-header {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 8px;
-      padding-bottom: 10px;
+    .result-card { padding: 24px 22px; background: var(--surface); border: 1px solid var(--border); border-radius: 16px; font-size: 0.97rem; line-height: 1.75; overflow-x: auto; }
+    .result-card section { border-radius: 8px; transition: background 0.45s; }
+    .result-card section.flash { background: var(--muted-soft); }
+    .result-card section + section { margin-top: 22px; }
+    .result-card h2 {
+      margin-bottom: 8px;
+      padding-bottom: 6px;
       border-bottom: 1px solid var(--border);
-    }
-
-    .result-meta {
-      display: flex;
-      align-items: baseline;
-      gap: 10px;
-      min-width: 0;
-    }
-
-    .result-label {
-      font-size: 0.7rem;
-      font-weight: 700;
-      text-transform: uppercase;
-      letter-spacing: 0.08em;
-      color: var(--accent-slate);
-      white-space: nowrap;
-    }
-
-    .result-query {
-      font-size: 1.08rem;
-      font-weight: 700;
-      letter-spacing: -0.02em;
-      color: var(--text-primary);
-      overflow: hidden;
-      text-overflow: ellipsis;
-      white-space: nowrap;
-    }
-
-    .result-actions {
-      display: flex;
-      align-items: center;
-      gap: 4px;
-      flex-shrink: 0;
-    }
-
-    .tool-btn {
-      background: transparent;
-      border: 1px solid transparent;
-      font-size: 0.78rem;
-      font-weight: 600;
-      color: var(--text-primary);
-      cursor: pointer;
-      padding: 5px 9px;
-      border-radius: 8px;
-      font-family: 'Inter', 'Vazirmatn', sans-serif;
-      transition: background 0.15s ease, border-color 0.15s ease;
-    }
-
-    .tool-btn:hover,
-    .tool-btn.active {
-      background: var(--accent-muted-soft);
-      border-color: var(--accent-muted);
-      color: var(--text-primary);
-    }
-
-    .section-nav {
-      display: none;
-      align-items: center;
-      gap: 6px;
-      padding: 4px 0;
-      overflow-x: auto;
-      scrollbar-width: none;
-    }
-
-    .section-nav::-webkit-scrollbar {
-      display: none;
-    }
-
-    .section-nav.visible {
-      display: flex;
-    }
-
-    .nav-pill {
-      flex: 0 0 auto;
-      background: transparent;
-      border: 1px solid var(--border);
-      color: var(--text-secondary);
-      font-size: 0.74rem;
-      font-weight: 600;
-      letter-spacing: 0.03em;
-      padding: 4px 10px;
-      border-radius: 999px;
-      cursor: pointer;
-      font-family: 'Inter', 'Vazirmatn', sans-serif;
-      transition: all 0.15s ease;
-    }
-
-    .nav-pill:hover {
-      border-color: var(--accent-slate);
-      color: var(--text-primary);
-    }
-
-    .nav-pill.active {
-      background: var(--accent-muted-soft);
-      border-color: var(--accent-muted);
-      color: var(--text-primary);
-    }
-
-    .result-card {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: var(--radius-lg);
-      padding: 24px 22px;
-      font-size: 0.97rem;
-      line-height: 1.75;
-      overflow-x: auto;
-    }
-
-    .result-card.summary-mode > :not(:first-child):not(h1):not(h2):not(h3) {
-      opacity: 0.85;
-    }
-
-    .result-card.summary-mode ul:not(:first-of-type),
-    .result-card.summary-mode table {
-      display: none;
-    }
-
-    .result-card h1, .result-card h2, .result-card h3 {
       font-size: 0.82rem;
       font-weight: 700;
       text-transform: uppercase;
       letter-spacing: 0.06em;
-      color: var(--accent-slate);
-      margin: 22px 0 8px;
-      padding-bottom: 6px;
-      border-bottom: 1px solid var(--border);
+      color: var(--slate);
     }
+    .result-card p { margin-bottom: 10px; }
+    .result-card ul, .result-card ol { margin: 4px 0 14px; padding-inline-start: 18px; }
+    .result-card section > ul { padding: 0; list-style: none; }
+    .result-card section > ul > li { padding: 8px 0; border-bottom: 1px solid var(--line); }
+    .result-card section > ul > li:last-child { border-bottom: none; }
+    .result-card li > ul { margin: 0; list-style: none; padding: 0; }
+    .result-card strong { color: var(--muted); }
+    .result-card table { width: 100%; margin: 14px 0; border-collapse: collapse; font-size: 0.88rem; }
+    .result-card th, .result-card td { padding: 8px 10px; border-bottom: 1px solid var(--border); text-align: start; }
 
-    .result-card h1:first-child,
-    .result-card h2:first-child,
-    .result-card h3:first-child {
-      margin-top: 0;
-    }
+    .say-btn { margin-inline-start: 8px; padding: 0 8px; background: none; border: 1px solid var(--border); border-radius: 999px; font-size: 0.72rem; font-weight: 600; }
 
-    .section-flash {
-      background: var(--accent-muted-soft);
-      border-radius: 8px;
-      padding: 4px 6px;
-      margin-inline: -6px;
-      transition: background 0.45s ease;
-    }
+    .summary .section-nav,
+    .summary section:not([data-summary]),
+    .summary section[data-summary="example"] > ul > li + li { display: none; }
 
-    .result-card p {
-      margin-bottom: 10px;
-    }
+    .loading { display: flex; flex-direction: column; gap: 10px; padding: 22px; background: var(--surface); border: 1px solid var(--border); border-radius: 16px; }
+    .skeleton { height: 13px; border-radius: 6px; background: linear-gradient(90deg, var(--surface) 25%, var(--shimmer) 50%, var(--surface) 75%); background-size: 200% 100%; animation: shimmer 1.4s infinite; }
+    @keyframes shimmer { from { background-position: 200% 0; } to { background-position: -200% 0; } }
 
-    .result-card p:last-child {
-      margin-bottom: 0;
-    }
+    .error-box { margin-bottom: 16px; padding: 13px 16px; background: var(--error-bg); color: var(--error-text); border: 1px solid var(--error-border); border-radius: 12px; font-size: 0.88rem; }
 
-    .result-card ul {
-      list-style: none;
-      margin: 4px 0 14px;
-      padding: 0;
-    }
-
-    .result-card ul li {
-      padding: 8px 0;
-      border-bottom: 1px solid rgba(181, 174, 161, 0.35);
-    }
-
-    :root[data-theme="dark"] .result-card ul li {
-      border-bottom-color: rgba(255, 255, 255, 0.06);
-    }
-
-    .result-card ul li:last-child {
-      border-bottom: none;
-      padding-bottom: 0;
-    }
-
-    .result-card ol {
-      margin: 6px 0 14px;
-      padding-inline-start: 18px;
-    }
-
-    .result-card ol li {
-      margin-bottom: 6px;
-    }
-
-    .result-card strong {
-      font-weight: 700;
-      color: var(--accent-muted);
-      text-decoration: none;
-      border: none;
-    }
-
-    .result-card code {
-      background: var(--bg);
-      color: var(--accent-slate);
-      padding: 2px 6px;
-      border-radius: 6px;
-      font-size: 0.88em;
-      font-weight: 600;
-    }
-
-    .result-card table {
-      width: 100%;
-      border-collapse: collapse;
-      margin: 14px 0;
-      font-size: 0.88rem;
-    }
-
-    .result-card th, .result-card td {
-      border-bottom: 1px solid var(--border);
-      padding: 8px 10px;
-      text-align: start;
-    }
-
-    .result-card th {
-      font-size: 0.74rem;
-      text-transform: uppercase;
-      letter-spacing: 0.05em;
-      color: var(--accent-slate);
-      font-weight: 700;
-    }
-
-    .result-card hr {
-      border: none;
-      border-top: 1px solid var(--border);
-      margin: 16px 0;
-    }
-
-    .loading {
-      display: none;
-      padding: 22px;
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: var(--radius-lg);
-      gap: 10px;
-      flex-direction: column;
-    }
-
-    .loading.visible {
-      display: flex;
-    }
-
-    .skeleton-line {
-      height: 13px;
-      background: linear-gradient(90deg, var(--shimmer-a) 25%, var(--shimmer-b) 50%, var(--shimmer-a) 75%);
-      background-size: 200% 100%;
-      border-radius: 6px;
-      animation: shimmer 1.4s infinite;
-    }
-
-    .skeleton-line.short { width: 40%; }
-    .skeleton-line.medium { width: 75%; }
-    .skeleton-line.full { width: 100%; }
-
-    .error-box {
-      display: none;
-      background: var(--error-bg);
-      color: var(--error-text);
-      border: 1px solid var(--error-border);
-      border-radius: var(--radius-md);
-      padding: 13px 16px;
-      font-size: 0.88rem;
-      margin-bottom: 16px;
-    }
-
-    .error-box.visible {
-      display: block;
-    }
-
-    .modal-backdrop {
-      display: none;
-      position: fixed;
-      inset: 0;
-      background: var(--modal-backdrop);
-      backdrop-filter: blur(6px);
-      -webkit-backdrop-filter: blur(6px);
-      z-index: 100;
-      align-items: center;
-      justify-content: center;
-      padding: 20px;
-    }
-
-    .modal-backdrop.open {
-      display: flex;
-    }
-
-    .modal {
-      background: var(--bg);
-      border: 1px solid var(--border);
-      width: 100%;
-      max-width: 420px;
-      border-radius: 20px;
-      padding: 24px;
-      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.25);
-      animation: fadeUp 0.2s ease-out;
-    }
-
-    .modal h2 {
-      font-size: 1.12rem;
-      font-weight: 700;
-      margin-bottom: 8px;
-    }
-
-    .modal p {
-      font-size: 0.86rem;
-      color: var(--text-secondary);
-      margin-bottom: 16px;
-      line-height: 1.5;
-    }
-
-    .modal input, .modal select {
-      width: 100%;
-      padding: 12px 14px;
-      background: var(--surface);
-      color: var(--text-primary);
-      border: 1px solid var(--border);
-      border-radius: var(--radius-md);
-      font-size: 0.95rem;
-      margin-bottom: 12px;
-      outline: none;
-      font-family: 'Inter', sans-serif;
-      direction: ltr;
-    }
-
-    .modal-actions {
-      display: flex;
-      gap: 10px;
-      margin-top: 6px;
-    }
-
-    .btn-secondary {
-      flex: 1;
-      background: var(--surface);
-      color: var(--text-primary);
-      border: 1px solid var(--border);
-      padding: 11px;
-      border-radius: 999px;
-      font-weight: 600;
-      cursor: pointer;
-      font-family: 'Inter', sans-serif;
-    }
-
-    .btn-primary {
-      flex: 1;
-      background: var(--accent);
-      color: var(--accent-text);
-      border: none;
-      padding: 11px;
-      border-radius: 999px;
-      font-weight: 600;
-      cursor: pointer;
-      font-family: 'Inter', sans-serif;
-    }
-
-    @keyframes shimmer {
-      0% { background-position: 200% 0; }
-      100% { background-position: -200% 0; }
-    }
-
-    @keyframes fadeUp {
-      from { opacity: 0; transform: translateY(6px); }
-      to { opacity: 1; transform: translateY(0); }
-    }
+    .modal-backdrop { position: fixed; inset: 0; z-index: 100; display: flex; align-items: center; justify-content: center; padding: 20px; background: var(--backdrop); backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px); }
+    .modal { width: 100%; max-width: 420px; padding: 24px; background: var(--bg); border: 1px solid var(--border); border-radius: 20px; }
+    .modal h2 { font-size: 1.12rem; margin-bottom: 8px; }
+    .modal p { margin-bottom: 16px; font-size: 0.86rem; line-height: 1.5; color: var(--text-soft); }
+    .modal input { width: 100%; margin-bottom: 12px; padding: 12px 14px; background: var(--surface); border: 1px solid var(--border); border-radius: 12px; font-size: 0.95rem; outline: none; direction: ltr; }
+    .modal-actions { display: flex; gap: 10px; margin-top: 6px; }
+    .modal-actions button { flex: 1; padding: 11px; background: var(--surface); border: 1px solid var(--border); border-radius: 999px; font-weight: 600; }
+    .modal-actions .primary { background: var(--text); color: var(--bg); border-color: var(--text); }
   </style>
 </head>
 <body>
   <div class="container">
     <header>
       <div class="brand">Dictionary</div>
-      <div class="header-actions">
-        <button class="icon-btn" id="themeBtn" type="button" aria-label="Toggle theme" title="Thème">
-          <svg id="themeIconSun" style="display: none;" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-            <circle cx="12" cy="12" r="4"></circle>
-            <path d="M12 2v2"></path>
-            <path d="M12 20v2"></path>
-            <path d="m4.93 4.93 1.41 1.41"></path>
-            <path d="m17.66 17.66 1.41 1.41"></path>
-            <path d="M2 12h2"></path>
-            <path d="M20 12h2"></path>
-            <path d="m6.34 17.66-1.41 1.41"></path>
-            <path d="m19.07 4.93-1.41 1.41"></path>
-          </svg>
-          <svg id="themeIconMoon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-            <path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"></path>
-          </svg>
-        </button>
-        <button class="icon-btn" id="settingsBtn" type="button" aria-label="Settings" title="Paramètres API">
-          <span class="api-dot" id="apiDot"></span>
-          <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-            <circle cx="12" cy="12" r="3"></circle>
-            <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
-          </svg>
-        </button>
-      </div>
+      <button class="icon-btn" id="settingsBtn" type="button" aria-label="Paramètres API">
+        <span class="api-dot" id="apiDot"></span>
+        <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="12" cy="12" r="3"/>
+          <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/>
+        </svg>
+      </button>
     </header>
 
     <div class="tabs" role="tablist">
-      <button class="tab active" data-mode="fr_mode1" role="tab">FR · Mode 1</button>
-      <button class="tab" data-mode="fr_mode2" role="tab">FR · Mode 2</button>
-      <button class="tab" data-mode="fa_syn" role="tab">Synonymes FA</button>
+      <button class="tab" type="button" role="tab" data-mode="fr_mode1">FR · Mode 1</button>
+      <button class="tab" type="button" role="tab" data-mode="fr_mode2">FR · Mode 2</button>
+      <button class="tab" type="button" role="tab" data-mode="fa_syn">Synonymes FA</button>
     </div>
 
     <div class="mode-hint" id="modeHint"></div>
 
     <div class="input-group">
-      <textarea id="queryInput" placeholder="Mot, expression ou phrase..." dir="ltr"></textarea>
+      <textarea id="queryInput"></textarea>
       <div class="input-actions">
         <button class="clear-btn" id="clearBtn" type="button">Effacer</button>
         <button class="submit-btn" id="submitBtn" type="button">Rechercher</button>
       </div>
     </div>
 
-    <div class="error-box" id="errorBox"></div>
+    <div class="error-box" id="errorBox" hidden></div>
 
-    <div class="loading" id="loadingBox">
-      <div class="skeleton-line short"></div>
-      <div class="skeleton-line full"></div>
-      <div class="skeleton-line medium"></div>
-      <div class="skeleton-line full"></div>
+    <div class="loading" id="loadingBox" hidden>
+      <div class="skeleton" style="width: 40%"></div>
+      <div class="skeleton"></div>
+      <div class="skeleton" style="width: 75%"></div>
+      <div class="skeleton"></div>
     </div>
 
-    <div class="result-wrapper" id="resultWrapper">
+    <div class="result" id="result" hidden>
       <div class="result-header">
         <div class="result-meta">
-          <span class="result-label" id="resultLabel">FR · Mode 1</span>
-          <span class="result-query" id="resultQuery"></span>
+          <span class="result-label" id="resultLabel"></span>
+          <span class="result-query" id="resultQuery" dir="auto"></span>
         </div>
         <div class="result-actions">
-          <button class="tool-btn" id="speakBtn" type="button" title="Prononciation">Audio</button>
-          <button class="tool-btn" id="summaryBtn" type="button" title="Résumé rapide">Synthèse</button>
-          <button class="tool-btn" id="copyBtn" type="button" title="Copier pour flashcards">Copier</button>
+          <button class="tool-btn" id="speakBtn" type="button">Audio</button>
+          <button class="tool-btn" id="summaryBtn" type="button">Synthèse</button>
+          <button class="tool-btn" id="copyBtn" type="button">Copier</button>
         </div>
       </div>
-
-      <div class="section-nav" id="sectionNav" aria-label="Navigation rapide"></div>
-
+      <div class="section-nav" id="sectionNav"></div>
       <div class="result-card" id="resultCard"></div>
     </div>
   </div>
 
-  <div class="modal-backdrop" id="settingsModal">
+  <div class="modal-backdrop" id="settingsModal" hidden>
     <div class="modal">
       <h2>Paramètres API</h2>
-      <p>Clé Gemini API stockée uniquement dans ce navigateur (localStorage).</p>
+      <p>Clé Gemini API stockée uniquement dans ce navigateur.</p>
       <input type="password" id="apiKeyInput" placeholder="AIzaSy...">
-      <select id="modelSelect">
-        <option value="gemini-3.5-flash-lite">gemini-3.5-flash-lite (Free / Fast)</option>
-        <option value="gemini-2.5-flash">gemini-2.5-flash (Legacy)</option>
-      </select>
       <div class="modal-actions">
-        <button class="btn-secondary" id="closeModalBtn" type="button">Fermer</button>
-        <button class="btn-primary" id="saveSettingsBtn" type="button">Enregistrer</button>
+        <button id="closeModalBtn" type="button">Fermer</button>
+        <button class="primary" id="saveKeyBtn" type="button">Enregistrer</button>
       </div>
     </div>
   </div>
 
   <script>
+    const MODEL = 'gemini-3.5-flash-lite';
+
+    const FR_ROLE = `Vous êtes un assistant linguistique et un dictionnaire complet du français. Vos explications sont claires, précises, concises et optimisées pour la révision (flashcards). Aucune introduction ni salutation.
+
+Règles sur l'entrée
+- Faute d'orthographe ou de grammaire : commencez par la section « ## Correction » (forme correcte et brève explication), puis analysez la forme correcte.
+- Entrée en persan : donnez l'équivalent français et analysez-le.
+
+Format
+- Markdown. Chaque section commence par un titre « ## » repris exactement de la liste ci-dessous, dans cet ordre.
+- Les traductions sont toujours données en persan ET en anglais, chacune sur sa propre ligne.
+- Dans « ## Exemples », utilisez exactement ce format pour chaque exemple :
+- **Phrase en français.**
+  - traduction en persan
+  - traduction en anglais
+- Pour un nom, indiquez toujours le genre avec l'article. Pour un verbe ou un adjectif, indiquez la préposition qu'il régit.`;
+
     const PROMPTS = {
-      fr_mode1: `Fournit des analyses linguistiques, traductions et fiches de vocabulaire en français.
+      fr_mode1: `${FR_ROLE}
 
-Role
-Vous êtes un assistant linguistique et un dictionnaire complet du français. Votre objectif est de fournir des explications claires, précises et structurées, optimisées pour la révision (flashcards).
-Omettez toute introduction, salutation ou explication inutile. Soyez direct et concis.
+Sections (vocabulaire, expressions, idiomes, phrases ou grammaire)
+## Sens : traduction et sens exact.
+## Registre : familier/oral, courant ou soutenu/écrit, avec le contexte d'usage.
+## Exemples : 1 à 2 phrases courtes et utiles.
+## Remarques : nuances, pièges grammaticaux ou faux-amis (2 phrases maximum).`,
 
-Mode 1 : Vocabulaire général, expressions, idiomes ou points de grammaire
-(À appliquer par défaut ou pour les expressions, phrases et points grammaticaux)
-Fournissez des réponses structurées selon le format suivant:
-+ Équivalents et sens exact: Traduction claire et précise (en persan/anglais).
-+ Niveau de langue et contexte: Préciser s'il s'agit du registre familier/oral, courant ou soutenu/écrit.
-+ Exemples pratiques: 1 à 2 phrases d'exemple courtes et utiles avec leur traduction en persan.
-+ Subtilités et remarques: Brève explication des nuances, pièges grammaticaux ou faux-amis (1 à 2 phrases maximum).
+      fr_mode2: `${FR_ROLE}
 
-Règle de sortie
-Texte structuré, clair, sans redondance et sans fioritures inutiles.`,
+Sections (analyse approfondie d'un mot ou d'un verbe)
+## Nature grammaticale
+## Prononciation : en API (IPA).
+## Définitions
+## Traduction : par sens.
+## Exemples : un par sens principal.
+## Expressions
+## Synonymes et antonymes : avec les nuances.
+## Famille de mots
+## Étymologie : signalez toute incertitude.
+## Registre
+## Notes : nuances sémantiques et variations.
+## Conjugaison : obligatoire et complète pour tout verbe (tous les modes et tous les temps, en tableaux) ; section absente pour les autres mots.
+## Erreurs courantes : avec les formes irrégulières.`,
 
-      fr_mode2: `Fournit des analyses linguistiques, traductions et fiches de vocabulaire en français.
-
-Role
-Vous êtes un assistant linguistique et un dictionnaire complet du français. Votre objectif est de fournir des explications claires, précises et structurées, optimisées pour la révision (flashcards).
-Omettez toute introduction, salutation ou explication inutile. Soyez direct et concis.
-
-Mode 2 : Analyse approfondie d'un mot ou verbe spécifique (Dictionnaire)
-(À appliquer lorsque l'utilisateur demande une analyse complète d'un mot isolé ou d'un verbe)
-Analysez le mot ou le verbe en détail selon la structure suivante:
-+ Nature grammaticale
-+ Prononciation (IPA)
-+ Définition(s) (avec exemples)
-+ Traduction en persan (par sens)
-+ Expressions / locutions
-+ Synonymes et antonymes (avec nuances)
-+ Famille de mots
-+ Étymologie
-+ Registre et contexte d'usage
-+ Notes sémantiques et variations
-+ Conjugaison complète (uniquement pour les verbes ; à omettre pour les autres mots)
-+ Notes d'usage et erreurs courantes (souligner les formes irrégulières si pertinent)
-
-Règle de sortie
-Texte structuré, clair, sans redondance et sans fioritures inutiles.`,
-
-      fa_syn: `ارائه معادل‌ها و مترادف‌های صرفاً پارسی اصیل (بدون هیچ‌گونه واژه عربی).
-
-نقش
-تو یک دستیار تخصصی واژگان پارسی سره هستی.
+      fa_syn: `تو یک دستیار تخصصی واژگان پارسی سره هستی.
 
 وظیفه
-کاربر واژه‌ای (اغلب عربی یا وام‌واژه) می‌دهد تا بداند در گفتار و نوشتار کاملاً پارسی چه معادل‌های خالصی می‌توان به جای آن به کار برد.
+کاربر واژه‌ای (اغلب عربی یا وام‌واژه) می‌دهد تا بداند در گفتار و نوشتار کاملاً پارسی چه معادل‌هایی می‌توان به جای آن به کار برد.
 
 قواعد سخت‌گیرانه
-+ ممنوعیت مطلق استفاده از واژه‌های عربی حتی اگر در زبان معیار رایج یا جاافتاده باشند (برای مثال واژه‌هایی مثل کتاب، نامه، جلد، صفحه، دفتر، متن، مقاله، کلمه، معنا و مانند آن در خروجی ممنوع است).
-+ فقط واژه‌های پارسی اصیل، کهن، زنده یا معادل‌های پارسیِ رایج و قابل‌فهم بنویس.
-+ اگر واژه چند معنا دارد، معادل‌ها را بر اساس هر معنا جدا کن.
-+ توضیح اضافه، مقدمه، نتیجه‌گیری یا درخواست ارسال دوباره واژه ننویس.
+- ممنوعیت مطلق واژه‌های عربی، حتی اگر رایج و جاافتاده باشند (مانند کتاب، نامه، جلد، صفحه، متن، مقاله، کلمه، معنا).
+- فقط واژه‌های موجود و مستند پارسی را بنویس. هرگز واژه نساز.
+- کنار هر معادل، در پرانتز بنویس: رایج، ادبی یا کهن.
+- اگر معادل پارسی مناسبی وجود ندارد، همین را در یک خط بگو.
+- توضیح اضافه، مقدمه، نتیجه‌گیری یا پرسش ننویس.
 
 ساختار خروجی
-+ فقط فهرست معادل‌های پارسیِ تفکیک‌شده بر اساس معنا`
+- Markdown. برای هر معنای واژه یک تیتر «## » با شرح بسیار کوتاه پارسی، و زیر آن فهرست معادل‌ها.`
     };
 
-    const MODE_CONFIG = {
-      fr_mode1: { placeholder: 'Mot, expression ou phrase...', dir: 'ltr', label: 'FR · Mode 1' },
-      fr_mode2: { placeholder: 'Mot isolé ou verbe à analyser...', dir: 'ltr', label: 'FR · Mode 2' },
-      fa_syn: { placeholder: 'واژه فارسی را وارد کنید...', dir: 'rtl', label: 'Synonymes FA' }
+    const MODES = {
+      fr_mode1: { label: 'FR · Mode 1', placeholder: 'Mot, expression ou phrase...', dir: 'ltr' },
+      fr_mode2: { label: 'FR · Mode 2', placeholder: 'Mot isolé ou verbe à analyser...', dir: 'ltr' },
+      fa_syn: { label: 'Synonymes FA', placeholder: 'واژه فارسی را وارد کنید...', dir: 'rtl' }
     };
 
-    let currentMode = 'fr_mode1';
-    let lastRawOutput = '';
-    let lastQuery = '';
-    let summaryActive = false;
+    const SUMMARY_SECTIONS = {
+      'Sens': 'meaning',
+      'Définitions': 'meaning',
+      'Traduction': 'meaning',
+      'Registre': 'register',
+      'Exemples': 'example'
+    };
 
+    const $ = id => document.getElementById(id);
     const tabs = document.querySelectorAll('.tab');
-    const modeHint = document.getElementById('modeHint');
-    const queryInput = document.getElementById('queryInput');
-    const submitBtn = document.getElementById('submitBtn');
-    const clearBtn = document.getElementById('clearBtn');
-    const loadingBox = document.getElementById('loadingBox');
-    const errorBox = document.getElementById('errorBox');
-    const resultWrapper = document.getElementById('resultWrapper');
-    const resultCard = document.getElementById('resultCard');
-    const resultLabel = document.getElementById('resultLabel');
-    const resultQuery = document.getElementById('resultQuery');
-    const sectionNav = document.getElementById('sectionNav');
-    const speakBtn = document.getElementById('speakBtn');
-    const summaryBtn = document.getElementById('summaryBtn');
-    const copyBtn = document.getElementById('copyBtn');
+    const queryInput = $('queryInput');
+    const result = $('result');
+    const resultCard = $('resultCard');
 
-    const themeBtn = document.getElementById('themeBtn');
-    const themeIconSun = document.getElementById('themeIconSun');
-    const themeIconMoon = document.getElementById('themeIconMoon');
-    const themeMeta = document.querySelector('meta[name="theme-color"]');
+    let mode = 'fr_mode1';
+    let lastQuery = '';
+    let lastOutput = '';
 
-    const apiDot = document.getElementById('apiDot');
-    const settingsBtn = document.getElementById('settingsBtn');
-    const settingsModal = document.getElementById('settingsModal');
-    const closeModalBtn = document.getElementById('closeModalBtn');
-    const saveSettingsBtn = document.getElementById('saveSettingsBtn');
-    const apiKeyInput = document.getElementById('apiKeyInput');
-    const modelSelect = document.getElementById('modelSelect');
+    // « lexicon_api_key » : ancien nom, conservé pour ne pas perdre une clé déjà enregistrée.
+    const getApiKey = () => localStorage.getItem('dictionary_api_key') || localStorage.getItem('lexicon_api_key') || '';
 
-    function getApiKey() {
-      return localStorage.getItem('dictionary_api_key') || localStorage.getItem('lexicon_api_key') || '';
+    function updateApiDot() {
+      $('apiDot').classList.toggle('ready', Boolean(getApiKey()));
     }
 
-    function updateApiIndicator() {
-      apiDot.classList.toggle('ready', Boolean(getApiKey().trim()));
+    function showError(message) {
+      $('errorBox').textContent = message;
+      $('errorBox').hidden = false;
     }
 
-    function applyTheme(theme) {
-      const normalized = theme === 'dark' ? 'dark' : 'light';
-      document.documentElement.setAttribute('data-theme', normalized);
-      localStorage.setItem('dictionary_theme', normalized);
-      if (normalized === 'dark') {
-        themeIconSun.style.display = 'block';
-        themeIconMoon.style.display = 'none';
-        if (themeMeta) themeMeta.setAttribute('content', '#1A1A1A');
-      } else {
-        themeIconSun.style.display = 'none';
-        themeIconMoon.style.display = 'block';
-        if (themeMeta) themeMeta.setAttribute('content', '#D5CFC4');
-      }
+    function openSettings() {
+      $('apiKeyInput').value = getApiKey();
+      $('settingsModal').hidden = false;
     }
 
     function updateModeHint() {
       const text = queryInput.value.trim();
-      const singleWord = text && !/\s/.test(text) && currentMode === 'fr_mode1';
-      if (singleWord) {
-        modeHint.innerHTML = '<span>Mot isolé détecté — Mode 2 recommandé</span><button class="mode-hint-btn" id="switchMode2Btn" type="button">Passer en Mode 2</button>';
-        const btn = document.getElementById('switchMode2Btn');
-        if (btn) btn.addEventListener('click', () => setMode('fr_mode2'));
-      } else {
-        modeHint.textContent = '';
-      }
+      $('modeHint').innerHTML = mode === 'fr_mode1' && text && !/\s/.test(text)
+        ? '<span>Mot isolé détecté — Mode 2 recommandé</span><button type="button">Passer en Mode 2</button>'
+        : '';
     }
 
-    function setMode(mode) {
-      currentMode = mode;
-      tabs.forEach(t => t.classList.toggle('active', t.dataset.mode === mode));
-      const cfg = MODE_CONFIG[mode];
-      queryInput.placeholder = cfg.placeholder;
-      queryInput.dir = cfg.dir;
-      resultCard.dir = cfg.dir;
-      resultLabel.textContent = cfg.label;
-      speakBtn.style.display = mode === 'fa_syn' ? 'none' : 'inline-block';
+    function setMode(next) {
+      mode = next;
+      tabs.forEach(tab => tab.classList.toggle('active', tab.dataset.mode === mode));
+      queryInput.placeholder = MODES[mode].placeholder;
+      queryInput.dir = MODES[mode].dir;
       updateModeHint();
     }
 
-    function buildUserPrompt(mode, text) {
-      if (mode === 'fa_syn') {
-        return `واژه مورد نظر: «${text}»\nفقط معادل‌های کاملاً پارسی و بدون واژه عربی این واژه را بنویس. بدون هیچ سوال یا درخواست دوباره.`;
-      }
-      return text;
+    function speak(text) {
+      speechSynthesis.cancel();
+      const utterance = new SpeechSynthesisUtterance(text);
+      utterance.lang = 'fr-FR';
+      utterance.rate = 0.95;
+      speechSynthesis.speak(utterance);
     }
 
-    function buildSectionShortcuts() {
-      sectionNav.innerHTML = '';
-      const targets = [];
+    function setSummary(active) {
+      result.classList.toggle('summary', active);
+      $('summaryBtn').classList.toggle('active', active);
+    }
 
-      resultCard.querySelectorAll('h1, h2, h3, strong').forEach((el, idx) => {
-        const raw = (el.textContent || '').trim();
-        if (!raw || raw.length > 42) return;
-
-        const isHeading = /^H[1-3]$/.test(el.tagName);
-        const matchesKeyword = /(passé|présent|imparfait|futur|conditionnel|subjonctif|exemple|conjugaison|synonyme|définition|prononciation|étymologie)/i.test(raw);
-        if (!isHeading && !matchesKeyword) return;
-
-        const cleanLabel = raw.replace(/[:：]+$/, '');
-        if (targets.some(t => t.label.toLowerCase() === cleanLabel.toLowerCase())) return;
-
-        const id = `sec-nav-${idx}`;
-        el.id = id;
-        targets.push({ id, label: cleanLabel, el });
+    // Regroupe chaque titre « ## » et son contenu dans une <section>.
+    function buildSections(html) {
+      const template = document.createElement('template');
+      template.innerHTML = html;
+      resultCard.replaceChildren();
+      let section = null;
+      [...template.content.children].forEach(node => {
+        if (!section || node.tagName === 'H2') {
+          section = resultCard.appendChild(document.createElement('section'));
+          const kind = SUMMARY_SECTIONS[node.textContent.trim()];
+          if (node.tagName === 'H2' && kind) section.dataset.summary = kind;
+        }
+        section.appendChild(node);
       });
+    }
 
-      const limited = targets.slice(0, 8);
-      if (!limited.length) {
-        sectionNav.classList.remove('visible');
-        return;
-      }
+    function addExampleAudio() {
+      resultCard.querySelectorAll('[data-summary="example"] > ul > li').forEach(item => {
+        const sentence = item.querySelector('strong');
+        if (!sentence) return;
+        const button = document.createElement('button');
+        button.type = 'button';
+        button.className = 'say-btn';
+        button.textContent = 'Audio';
+        const text = sentence.textContent;
+        button.addEventListener('click', () => speak(text));
+        sentence.after(button);
+      });
+    }
 
-      limited.forEach((item, index) => {
+    function buildNav() {
+      const nav = $('sectionNav');
+      nav.replaceChildren();
+      resultCard.querySelectorAll('h2').forEach(heading => {
         const pill = document.createElement('button');
         pill.type = 'button';
         pill.className = 'nav-pill';
-        pill.textContent = item.label;
+        pill.textContent = heading.textContent;
         pill.addEventListener('click', () => {
-          sectionNav.querySelectorAll('.nav-pill').forEach(p => p.classList.remove('active'));
-          pill.classList.add('active');
-          const block = item.el.closest('li, p, table, div') || item.el;
-          block.scrollIntoView({ behavior: 'smooth', block: 'center' });
-          block.classList.add('section-flash');
-          setTimeout(() => block.classList.remove('section-flash'), 900);
+          nav.querySelectorAll('.nav-pill').forEach(p => p.classList.toggle('active', p === pill));
+          const section = heading.parentElement;
+          section.scrollIntoView({ behavior: 'smooth', block: 'start' });
+          section.classList.add('flash');
+          setTimeout(() => section.classList.remove('flash'), 900);
         });
-        if (index === 0) pill.classList.add('active');
-        sectionNav.appendChild(pill);
+        nav.appendChild(pill);
       });
-
-      sectionNav.classList.add('visible');
     }
 
-    applyTheme(localStorage.getItem('dictionary_theme') || 'light');
-    apiKeyInput.value = getApiKey();
-    modelSelect.value = localStorage.getItem('dictionary_model') || localStorage.getItem('lexicon_model') || 'gemini-3.5-flash-lite';
-    updateApiIndicator();
-    setMode('fr_mode1');
+    function render(output, query, resultMode) {
+      lastQuery = query;
+      lastOutput = output;
+      const isFrench = resultMode !== 'fa_syn';
 
-    themeBtn.addEventListener('click', () => {
-      const current = document.documentElement.getAttribute('data-theme') || 'light';
-      applyTheme(current === 'light' ? 'dark' : 'light');
-    });
+      resultCard.dir = MODES[resultMode].dir;
+      buildSections(DOMPurify.sanitize(marked.parse(output, { breaks: true })));
+      resultCard.querySelectorAll('h2, p, li, th, td').forEach(el => el.dir = 'auto');
+      if (isFrench) addExampleAudio();
+      buildNav();
 
-    tabs.forEach(tab => tab.addEventListener('click', () => setMode(tab.dataset.mode)));
-    queryInput.addEventListener('input', updateModeHint);
-
-    clearBtn.addEventListener('click', () => {
-      queryInput.value = '';
-      updateModeHint();
-      queryInput.focus();
-    });
-
-    speakBtn.addEventListener('click', () => {
-      if (!lastQuery || !('speechSynthesis' in window)) return;
-      window.speechSynthesis.cancel();
-      const utter = new SpeechSynthesisUtterance(lastQuery);
-      utter.lang = 'fr-FR';
-      utter.rate = 0.95;
-      window.speechSynthesis.speak(utter);
-    });
-
-    summaryBtn.addEventListener('click', () => {
-      summaryActive = !summaryActive;
-      summaryBtn.classList.toggle('active', summaryActive);
-      resultCard.classList.toggle('summary-mode', summaryActive);
-    });
-
-    copyBtn.addEventListener('click', async () => {
-      if (!lastRawOutput) return;
-      const payload = summaryActive
-        ? `${lastQuery} (${MODE_CONFIG[currentMode].label})\n${lastRawOutput.split('\n').slice(0, 6).join('\n')}`
-        : lastRawOutput;
-      try {
-        await navigator.clipboard.writeText(payload);
-        copyBtn.textContent = 'Copié';
-        setTimeout(() => copyBtn.textContent = 'Copier', 1400);
-      } catch {
-        copyBtn.textContent = 'Erreur';
-      }
-    });
-
-    settingsBtn.addEventListener('click', () => settingsModal.classList.add('open'));
-    closeModalBtn.addEventListener('click', () => settingsModal.classList.remove('open'));
-    settingsModal.addEventListener('click', (e) => {
-      if (e.target === settingsModal) settingsModal.classList.remove('open');
-    });
-
-    saveSettingsBtn.addEventListener('click', () => {
-      localStorage.setItem('dictionary_api_key', apiKeyInput.value.trim());
-      localStorage.setItem('dictionary_model', modelSelect.value);
-      updateApiIndicator();
-      settingsModal.classList.remove('open');
-      hideError();
-    });
-
-    function showError(msg) {
-      errorBox.textContent = msg;
-      errorBox.classList.add('visible');
+      $('resultLabel').textContent = MODES[resultMode].label;
+      $('resultQuery').textContent = query;
+      $('speakBtn').hidden = !isFrench || /[\u0600-\u06FF]/.test(query);
+      $('summaryBtn').hidden = !isFrench;
+      setSummary(false);
+      result.hidden = false;
     }
 
-    function hideError() {
-      errorBox.classList.remove('visible');
-    }
-
-    async function callGemini(apiKey, model, systemText, userText) {
-      const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${encodeURIComponent(apiKey)}`;
-      const response = await fetch(endpoint, {
+    async function callGemini(apiKey, systemText, userText) {
+      const response = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${MODEL}:generateContent`, {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+        headers: { 'Content-Type': 'application/json', 'x-goog-api-key': apiKey },
         body: JSON.stringify({
           system_instruction: { parts: [{ text: systemText }] },
           contents: [{ role: 'user', parts: [{ text: userText }] }],
@@ -1046,78 +467,110 @@ Texte structuré, clair, sans redondance et sans fioritures inutiles.`,
       });
       const data = await response.json();
       if (!response.ok) {
-        throw new Error(data.error?.message || 'Erreur API');
+        const error = new Error(data.error?.message || 'Erreur API');
+        error.status = response.status;
+        throw error;
       }
-      return data.candidates?.[0]?.content?.parts?.[0]?.text || '';
+      const parts = data.candidates?.[0]?.content?.parts || [];
+      const text = parts.filter(part => !part.thought).map(part => part.text || '').join('');
+      if (!text) throw new Error('Réponse vide.');
+      return text;
     }
 
-    async function handleSearch() {
-      const text = queryInput.value.trim();
-      const apiKey = getApiKey().trim();
-      const model = localStorage.getItem('dictionary_model') || localStorage.getItem('lexicon_model') || 'gemini-3.5-flash-lite';
+    // Une seule nouvelle tentative, pour les erreurs temporaires (réseau, quota par minute, serveur).
+    async function callWithRetry(...args) {
+      try {
+        return await callGemini(...args);
+      } catch (error) {
+        const temporary = error instanceof TypeError || error.status === 429 || error.status >= 500;
+        if (!temporary) throw error;
+        await new Promise(resolve => setTimeout(resolve, 900));
+        return callGemini(...args);
+      }
+    }
 
-      if (!text) return;
+    async function search() {
+      const query = queryInput.value.trim();
+      const apiKey = getApiKey();
+      const requestMode = mode;
 
+      if (!query || $('submitBtn').disabled) return;
       if (!apiKey) {
-        settingsModal.classList.add('open');
+        openSettings();
         showError('Clé API manquante. Ajoutez votre clé Gemini API.');
         return;
       }
 
-      hideError();
-      resultWrapper.classList.remove('visible');
-      loadingBox.classList.add('visible');
-      submitBtn.disabled = true;
+      $('errorBox').hidden = true;
+      result.hidden = true;
+      $('loadingBox').hidden = false;
+      $('submitBtn').disabled = true;
 
       try {
-        let output = '';
-        const promptText = buildUserPrompt(currentMode, text);
-
-        try {
-          output = await callGemini(apiKey, model, PROMPTS[currentMode], promptText);
-        } catch (firstErr) {
-          await new Promise(r => setTimeout(r, 900));
-          output = await callGemini(apiKey, model, PROMPTS[currentMode], promptText);
-        }
-
-        if (currentMode === 'fa_syn' && /لطفاً واژه|واژه مورد نظر خود را ارسال/.test(output)) {
-          output = await callGemini(
-            apiKey,
-            model,
-            PROMPTS[currentMode],
-            `واژه «${text}» قبلاً ارسال شده است. فقط معادل‌های پارسی خالص آن را بدون واژه عربی لیست کن.`
-          );
-        }
-
-        if (!output) throw new Error('Réponse vide.');
-
-        lastQuery = text;
-        lastRawOutput = output;
-        summaryActive = false;
-        summaryBtn.classList.remove('active');
-        resultCard.classList.remove('summary-mode');
-
-        const cfg = MODE_CONFIG[currentMode];
-        resultCard.dir = cfg.dir;
-        resultCard.innerHTML = marked.parse(output);
-        resultLabel.textContent = cfg.label;
-        resultQuery.textContent = text;
-        speakBtn.style.display = currentMode === 'fa_syn' ? 'none' : 'inline-block';
-
-        buildSectionShortcuts();
-        resultWrapper.classList.add('visible');
-      } catch (err) {
-        showError(err.message);
+        const userText = requestMode === 'fa_syn' ? `واژه مورد نظر: «${query}»` : query;
+        render(await callWithRetry(apiKey, PROMPTS[requestMode], userText), query, requestMode);
+      } catch (error) {
+        showError(error.message);
       } finally {
-        loadingBox.classList.remove('visible');
-        submitBtn.disabled = false;
+        $('loadingBox').hidden = true;
+        $('submitBtn').disabled = false;
       }
     }
 
-    submitBtn.addEventListener('click', handleSearch);
-    queryInput.addEventListener('keydown', (e) => {
-      if ((e.metaKey || e.ctrlKey) && e.key === 'Enter') handleSearch();
+    tabs.forEach(tab => tab.addEventListener('click', () => setMode(tab.dataset.mode)));
+    $('modeHint').addEventListener('click', event => {
+      if (event.target.closest('button')) setMode('fr_mode2');
     });
+    queryInput.addEventListener('input', updateModeHint);
+    queryInput.addEventListener('keydown', event => {
+      if ((event.metaKey || event.ctrlKey) && event.key === 'Enter') search();
+    });
+    $('submitBtn').addEventListener('click', search);
+    $('clearBtn').addEventListener('click', () => {
+      queryInput.value = '';
+      updateModeHint();
+      queryInput.focus();
+    });
+
+    $('speakBtn').addEventListener('click', () => speak(lastQuery));
+    $('summaryBtn').addEventListener('click', () => setSummary(!result.classList.contains('summary')));
+    $('copyBtn').addEventListener('click', async () => {
+      let text = lastOutput;
+      if (result.classList.contains('summary')) {
+        const copy = [...resultCard.querySelectorAll('section[data-summary]')].map(section => {
+          const clone = section.cloneNode(true);
+          clone.querySelectorAll('.say-btn').forEach(el => el.remove());
+          if (clone.dataset.summary === 'example') clone.querySelectorAll(':scope > ul > li ~ li').forEach(el => el.remove());
+          document.body.appendChild(clone);
+          const value = clone.innerText.trim();
+          clone.remove();
+          return value;
+        });
+        text = `${lastQuery}\n\n${copy.join('\n\n')}`;
+      }
+      try {
+        await navigator.clipboard.writeText(text);
+        $('copyBtn').textContent = 'Copié';
+      } catch {
+        $('copyBtn').textContent = 'Erreur';
+      }
+      setTimeout(() => $('copyBtn').textContent = 'Copier', 1400);
+    });
+
+    $('settingsBtn').addEventListener('click', openSettings);
+    $('closeModalBtn').addEventListener('click', () => $('settingsModal').hidden = true);
+    $('settingsModal').addEventListener('click', event => {
+      if (event.target === $('settingsModal')) $('settingsModal').hidden = true;
+    });
+    $('saveKeyBtn').addEventListener('click', () => {
+      localStorage.setItem('dictionary_api_key', $('apiKeyInput').value.trim());
+      updateApiDot();
+      $('settingsModal').hidden = true;
+      $('errorBox').hidden = true;
+    });
+
+    updateApiDot();
+    setMode(mode);
   </script>
 </body>
 </html>
