@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="fa" dir="rtl">
+<html lang="fa" dir="rtl" data-theme="light">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
@@ -9,7 +9,7 @@
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="default">
   <meta name="apple-mobile-web-app-title" content="Dictionary">
-  <meta name="theme-color" content="#FFFFFF">
+  <meta name="theme-color" content="#D5CFC4">
 
   <!-- Fonts -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -20,18 +20,46 @@
   <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
 
   <style>
-    :root {
-      --bg: #FFFFFF;
-      --surface: #F5F5F7;
-      --surface-hover: #EBEBED;
-      --text-primary: #111111;
-      --text-secondary: #6E6E73;
-      --border: #E5E5EA;
-      --accent: #000000;
-      --accent-text: #FFFFFF;
+    :root,
+    :root[data-theme="light"] {
+      --bg: #D5CFC4;
+      --surface: #C9C2B6;
+      --surface-hover: #BEB6A8;
+      --text-primary: #1A1A1A;
+      --text-secondary: #4A4844;
+      --border: #B5AEA1;
+      --accent: #1A1A1A;
+      --accent-text: #D5CFC4;
+      --shadow-card: 0 2px 8px rgba(26, 26, 26, 0.08);
+      --shadow-focus: 0 4px 20px rgba(26, 26, 26, 0.07);
+      --modal-backdrop: rgba(26, 26, 26, 0.45);
+      --error-bg: #E5C7C2;
+      --error-border: #B67D74;
+      --error-text: #591C16;
+      --shimmer-a: #C9C2B6;
+      --shimmer-b: #DDD7CC;
       --radius-lg: 18px;
       --radius-md: 12px;
       --radius-sm: 8px;
+    }
+
+    :root[data-theme="dark"] {
+      --bg: #1A1A1A;
+      --surface: #262626;
+      --surface-hover: #323232;
+      --text-primary: #D5CFC4;
+      --text-secondary: #A6A096;
+      --border: #383838;
+      --accent: #D5CFC4;
+      --accent-text: #1A1A1A;
+      --shadow-card: 0 2px 8px rgba(0, 0, 0, 0.35);
+      --shadow-focus: 0 4px 20px rgba(0, 0, 0, 0.3);
+      --modal-backdrop: rgba(0, 0, 0, 0.65);
+      --error-bg: #3A2220;
+      --error-border: #7A3E38;
+      --error-text: #F2C4BE;
+      --shimmer-a: #262626;
+      --shimmer-b: #343434;
     }
 
     * {
@@ -50,6 +78,7 @@
       display: flex;
       flex-direction: column;
       padding: env(safe-area-inset-top) 0 env(safe-area-inset-bottom) 0;
+      transition: background-color 0.2s ease, color 0.2s ease;
     }
 
     .container {
@@ -79,9 +108,15 @@
       color: var(--text-primary);
     }
 
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
     .icon-btn {
       background: var(--surface);
-      border: none;
+      border: 1px solid var(--border);
       width: 38px;
       height: 38px;
       border-radius: 50%;
@@ -90,7 +125,7 @@
       justify-content: center;
       cursor: pointer;
       color: var(--text-primary);
-      transition: background 0.2s ease;
+      transition: background 0.2s ease, transform 0.15s ease;
     }
 
     .icon-btn:active {
@@ -103,6 +138,7 @@
       display: grid;
       grid-template-columns: repeat(3, 1fr);
       background: var(--surface);
+      border: 1px solid var(--border);
       padding: 4px;
       border-radius: 14px;
       margin-bottom: 24px;
@@ -126,7 +162,7 @@
     .tab.active {
       background: var(--bg);
       color: var(--text-primary);
-      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
+      box-shadow: var(--shadow-card);
     }
 
     /* Input Area */
@@ -139,7 +175,7 @@
       width: 100%;
       min-height: 112px;
       background: var(--surface);
-      border: 1px solid transparent;
+      border: 1px solid var(--border);
       border-radius: var(--radius-lg);
       padding: 18px 20px 56px;
       font-size: 1.05rem;
@@ -152,8 +188,8 @@
 
     textarea:focus {
       background: var(--bg);
-      border-color: var(--border);
-      box-shadow: 0 4px 20px rgba(0, 0, 0, 0.04);
+      border-color: var(--text-primary);
+      box-shadow: var(--shadow-focus);
     }
 
     textarea::placeholder {
@@ -251,7 +287,7 @@
     }
 
     .result-card {
-      background: var(--bg);
+      background: var(--surface);
       border: 1px solid var(--border);
       border-radius: var(--radius-lg);
       padding: 24px;
@@ -295,7 +331,7 @@
     }
 
     .result-card code {
-      background: var(--surface);
+      background: var(--bg);
       padding: 2px 6px;
       border-radius: 6px;
       font-size: 0.9em;
@@ -315,7 +351,7 @@
     }
 
     .result-card th {
-      background: var(--surface);
+      background: var(--bg);
       font-weight: 600;
     }
 
@@ -329,6 +365,7 @@
     .loading {
       display: none;
       padding: 24px;
+      background: var(--surface);
       border: 1px solid var(--border);
       border-radius: var(--radius-lg);
       gap: 10px;
@@ -341,7 +378,7 @@
 
     .skeleton-line {
       height: 14px;
-      background: linear-gradient(90deg, #F5F5F7 25%, #EBEBED 50%, #F5F5F7 75%);
+      background: linear-gradient(90deg, var(--shimmer-a) 25%, var(--shimmer-b) 50%, var(--shimmer-a) 75%);
       background-size: 200% 100%;
       border-radius: 7px;
       animation: shimmer 1.4s infinite;
@@ -354,9 +391,9 @@
     /* Error Box */
     .error-box {
       display: none;
-      background: #FFF2F2;
-      color: #C5221F;
-      border: 1px solid #FAD2CF;
+      background: var(--error-bg);
+      color: var(--error-text);
+      border: 1px solid var(--error-border);
       border-radius: var(--radius-md);
       padding: 14px 16px;
       font-size: 0.9rem;
@@ -372,7 +409,7 @@
       display: none;
       position: fixed;
       inset: 0;
-      background: rgba(0, 0, 0, 0.35);
+      background: var(--modal-backdrop);
       backdrop-filter: blur(6px);
       -webkit-backdrop-filter: blur(6px);
       z-index: 100;
@@ -387,11 +424,12 @@
 
     .modal {
       background: var(--bg);
+      border: 1px solid var(--border);
       width: 100%;
       max-width: 420px;
       border-radius: 22px;
       padding: 24px;
-      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.15);
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.25);
       animation: fadeUp 0.2s ease-out;
     }
 
@@ -412,6 +450,7 @@
       width: 100%;
       padding: 12px 14px;
       background: var(--surface);
+      color: var(--text-primary);
       border: 1px solid var(--border);
       border-radius: var(--radius-md);
       font-size: 0.95rem;
@@ -431,7 +470,7 @@
       flex: 1;
       background: var(--surface);
       color: var(--text-primary);
-      border: none;
+      border: 1px solid var(--border);
       padding: 12px;
       border-radius: 999px;
       font-weight: 600;
@@ -464,12 +503,30 @@
   <div class="container">
     <header>
       <div class="brand">Dictionary</div>
-      <button class="icon-btn" id="settingsBtn" aria-label="Settings">
-        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-          <circle cx="12" cy="12" r="3"></circle>
-          <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
-        </svg>
-      </button>
+      <div class="header-actions">
+        <button class="icon-btn" id="themeBtn" type="button" aria-label="Toggle theme" title="تغییر تم">
+          <svg id="themeIconSun" style="display: none;" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="4"></circle>
+            <path d="M12 2v2"></path>
+            <path d="M12 20v2"></path>
+            <path d="m4.93 4.93 1.41 1.41"></path>
+            <path d="m17.66 17.66 1.41 1.41"></path>
+            <path d="M2 12h2"></path>
+            <path d="M20 12h2"></path>
+            <path d="m6.34 17.66-1.41 1.41"></path>
+            <path d="m19.07 4.93-1.41 1.41"></path>
+          </svg>
+          <svg id="themeIconMoon" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"></path>
+          </svg>
+        </button>
+        <button class="icon-btn" id="settingsBtn" type="button" aria-label="Settings">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="3"></circle>
+            <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
+          </svg>
+        </button>
+      </div>
     </header>
 
     <div class="tabs" role="tablist">
@@ -607,6 +664,11 @@ Texte structuré, clair, sans redondance et sans fioritures inutiles.`,
     const resultLabel = document.getElementById('resultLabel');
     const copyBtn = document.getElementById('copyBtn');
 
+    const themeBtn = document.getElementById('themeBtn');
+    const themeIconSun = document.getElementById('themeIconSun');
+    const themeIconMoon = document.getElementById('themeIconMoon');
+    const themeMeta = document.querySelector('meta[name="theme-color"]');
+
     const settingsBtn = document.getElementById('settingsBtn');
     const settingsModal = document.getElementById('settingsModal');
     const closeModalBtn = document.getElementById('closeModalBtn');
@@ -614,9 +676,30 @@ Texte structuré, clair, sans redondance et sans fioritures inutiles.`,
     const apiKeyInput = document.getElementById('apiKeyInput');
     const modelSelect = document.getElementById('modelSelect');
 
+    function applyTheme(theme) {
+      const normalized = theme === 'dark' ? 'dark' : 'light';
+      document.documentElement.setAttribute('data-theme', normalized);
+      localStorage.setItem('dictionary_theme', normalized);
+      if (normalized === 'dark') {
+        themeIconSun.style.display = 'block';
+        themeIconMoon.style.display = 'none';
+        if (themeMeta) themeMeta.setAttribute('content', '#1A1A1A');
+      } else {
+        themeIconSun.style.display = 'none';
+        themeIconMoon.style.display = 'block';
+        if (themeMeta) themeMeta.setAttribute('content', '#D5CFC4');
+      }
+    }
+
     // Load saved settings
+    applyTheme(localStorage.getItem('dictionary_theme') || 'light');
     apiKeyInput.value = localStorage.getItem('dictionary_api_key') || localStorage.getItem('lexicon_api_key') || '';
     modelSelect.value = localStorage.getItem('dictionary_model') || localStorage.getItem('lexicon_model') || 'gemini-3.5-flash-lite';
+
+    themeBtn.addEventListener('click', () => {
+      const current = document.documentElement.getAttribute('data-theme') || 'light';
+      applyTheme(current === 'light' ? 'dark' : 'light');
+    });
 
     // Tab switching
     tabs.forEach(tab => {
