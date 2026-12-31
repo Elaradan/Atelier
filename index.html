@@ -208,6 +208,18 @@
     .bot { white-space: normal; }
     .bot .text { white-space: pre-wrap; }
     .bot .tools { display: flex; gap: 8px; margin-top: 10px; flex-wrap: wrap; }
+    .thread { display: flex; align-items: center; gap: 8px; margin-bottom: 6px; border: 1px solid var(--border); border-radius: 10px; }
+    .thread button { background: none; border: none; padding: 7px 12px; font-size: .8rem; }
+    .thread .open { flex: 1; min-width: 0; text-align: start; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; color: var(--text-soft); }
+    .thread .open strong { color: var(--text); margin-inline-end: 8px; }
+    .modal { max-height: 85vh; overflow-y: auto; }
+    .modal textarea { min-height: 80px; padding: 12px 14px; font-size: 16px; margin-bottom: 12px; }
+    .view .row .pill:not(.main):not(.rec), .modal .link { background: none; border-color: transparent; color: var(--text-soft); }
+    .view .row { align-items: center; }
+    .view .row .start { margin-inline-end: auto; padding-inline: 0; }
+    #writeForm > textarea, #writeMore > textarea { border-color: transparent; }
+    .chips { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 14px; }
+    .note { padding: 10px 0; border-bottom: 1px solid var(--line); font-size: .9rem; }
   </style>
 </head>
 <body>
@@ -272,27 +284,24 @@
         <button type="button" data-w="fix">Corriger mon texte</button>
       </div>
       <div id="writeForm">
+        <textarea id="person" dir="auto" rows="1" placeholder="Nom de la personne (facultatif)" style="min-height:0"></textarea>
         <textarea id="received" dir="auto" placeholder="Message reçu (facultatif)"></textarea>
         <textarea id="intent" dir="auto"></textarea>
-        <div class="opts">
-          <select id="tone" aria-label="Ton"><option value="">Ton : auto</option><option>amical</option><option>professionnel</option><option>formel</option></select>
-          <select id="length" aria-label="Longueur"><option value="">Longueur : auto</option><option>court</option><option>moyen</option><option>long</option></select>
-          <select id="address" aria-label="Tu ou vous"><option value="">Tu / vous : auto</option><option>tu</option><option>vous</option></select>
-          <select id="lang" aria-label="Langue"><option value="">Langue : auto</option><option>français</option><option>anglais</option></select>
-        </div>
-        <div class="row"><button type="button" class="pill" data-mic="intent">Micro FA</button><button type="button" class="pill main" id="writeGo">Rédiger</button></div>
+        <div class="row"><button type="button" class="pill start opts-btn">Options</button><button type="button" class="pill" data-mic="intent" aria-label="Micro">🎙</button><button type="button" class="pill main" id="writeGo">Rédiger</button></div>
       </div>
       <div class="chat" id="writeChat"></div>
       <div id="writeMore" hidden>
+        <textarea id="replyIn" dir="auto" placeholder="Réponse reçue (collez ici)"></textarea>
         <textarea id="writeNext" dir="auto" placeholder="چه چیزی را تغییر بدهم؟ یا سؤالت را بپرس"></textarea>
-        <div class="row"><button type="button" class="pill" id="writeNew">Nouveau</button><button type="button" class="pill" data-mic="writeNext">Micro FA</button><button type="button" class="pill main" id="writeSend">Envoyer</button></div>
+        <div class="row"><button type="button" class="pill start" id="writeNew">Retour</button><button type="button" class="pill opts-btn">Options</button><button type="button" class="pill" data-mic="writeNext" aria-label="Micro">🎙</button><button type="button" class="pill main" id="writeSend">Envoyer</button></div>
       </div>
+      <div id="threads"></div>
     </div>
 
     <div class="view" id="view-talk" hidden>
       <div class="chat" id="talkChat"></div>
       <textarea id="talkInput" placeholder="Écrivez en français ou touchez Parler"></textarea>
-      <div class="row"><button type="button" class="pill" id="talkNew">Nouveau</button><button type="button" class="pill" data-mic="talkInput">Parler</button><button type="button" class="pill main" id="talkSend">Envoyer</button></div>
+      <div class="row"><button type="button" class="pill start" id="notesBtn">Carnet</button><button type="button" class="pill" id="talkNew">Nouveau</button><button type="button" class="pill" data-mic="talkInput" aria-label="Micro">🎙</button><button type="button" class="pill main" id="talkSend">Envoyer</button></div>
     </div>
   </div>
 
@@ -302,11 +311,36 @@
     <button type="button" data-view="talk">Parler</button>
   </nav>
 
+  <div class="modal-backdrop" id="optsModal" hidden>
+    <div class="modal">
+      <div id="optsBody"></div>
+      <div class="chips"><button type="button" class="pill zara">Zara</button></div>
+        <div hidden>
+          <select id="tone" aria-label="Ton"><option value="">Ton : auto</option><option>amical</option><option>professionnel</option><option>formel</option></select>
+          <select id="length" aria-label="Longueur"><option value="">Longueur : auto</option><option>court</option><option>moyen</option><option>long</option></select>
+          <select id="address" aria-label="Tu ou vous"><option value="">Tu / vous : auto</option><option>tu</option><option>vous</option></select>
+          <select id="lang" aria-label="Langue"><option value="">Langue : auto</option><option>français</option><option>anglais</option></select>
+        </div>
+      <div class="modal-actions"><button type="button" class="primary close">OK</button></div>
+    </div>
+  </div>
+
+  <div class="modal-backdrop" id="notesModal" hidden>
+    <div class="modal">
+      <h2>Carnet d’erreurs</h2>
+      <div id="notesBody"></div>
+      <div class="modal-actions"><button type="button" class="primary close">Fermer</button></div>
+    </div>
+  </div>
+
   <div class="modal-backdrop" id="settingsModal" hidden>
     <div class="modal">
       <h2>Paramètres API</h2>
       <p>Clé Gemini API stockée uniquement dans ce navigateur.</p>
       <input type="password" id="apiKeyInput" placeholder="AIzaSy...">
+      <textarea id="glossary" dir="auto" placeholder="Termes Zara en plus (un par ligne : terme : sens)"></textarea>
+      <div class="chips"><button type="button" class="pill link" id="backupBtn">Sauvegarder les données</button><button type="button" class="pill link" id="restoreBtn">Restaurer</button></div>
+      <input type="file" id="restoreFile" accept=".json,application/json" hidden>
       <div class="modal-actions">
         <button id="closeModalBtn" type="button">Fermer</button>
         <button class="primary" id="saveKeyBtn" type="button">Enregistrer</button>
@@ -316,6 +350,7 @@
 
   <script>
     const MODEL = 'gemini-3.5-flash-lite';
+    const TRANSCRIBE_MODEL = 'gemini-3.5-flash';
 
     const FR_ROLE = `Vous êtes un assistant linguistique et un dictionnaire complet du français. Vos explications sont claires, précises, concises et optimisées pour la révision (flashcards). Aucune introduction ni salutation.
 
@@ -412,6 +447,7 @@ Sections (analyse approfondie d'un mot ou d'un verbe)
 
     function openSettings() {
       $('apiKeyInput').value = getApiKey();
+      $('glossary').value = localStorage.getItem('atelier_glossary') || '';
       $('settingsModal').hidden = false;
     }
 
@@ -511,8 +547,8 @@ Sections (analyse approfondie d'un mot ou d'un verbe)
       result.hidden = false;
     }
 
-    async function callGemini(apiKey, systemText, userText, config = {}) {
-      const response = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${MODEL}:generateContent`, {
+    async function callGemini(apiKey, systemText, userText, config = {}, model = MODEL) {
+      const response = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json', 'x-goog-api-key': apiKey },
         body: JSON.stringify({
@@ -620,6 +656,7 @@ Sections (analyse approfondie d'un mot ou d'un verbe)
     });
     $('saveKeyBtn').addEventListener('click', () => {
       localStorage.setItem('dictionary_api_key', $('apiKeyInput').value.trim());
+      localStorage.setItem('atelier_glossary', $('glossary').value.trim());
       updateApiDot();
       $('settingsModal').hidden = true;
       $('errorBox').hidden = true;
@@ -641,13 +678,28 @@ Rules
 
 Return only JSON: {"subject": "", "message": "", "note": ""}. "subject" is only for emails.`;
 
+    const ZARA_SYSTEM = `
+
+Contexte : messages de travail à des collègues de la réserve d'un magasin ZARA. Style direct, concis, prêt à envoyer. Utilise ce lexique pour comprendre et employer le terme exact, sans l'expliquer ni l'ajouter inutilement.
+- Zones : réserve plié (vêtements pliés) ; réserve suspendu (sur cintres) ; surface / rayon (vente) ; SINT (préparation et emballage des commandes en ligne).
+- Matériel : tours (rangements fixes du plié) ; positions (casiers numérotés des tours) ; tours mobiles / skates (structures à roues) ; portants (portants roulants pour le suspendu).
+- Camion / réception : rangement de la livraison.
+- Règles du plié : pantalons en bas, t-shirts et hauts en haut, références visibles devant.
+- RSR / 25 : réapprovisionner la surface d'après les ventes enregistrées dans l'application « 25 ».
+- Demandes : chercher en réserve la taille demandée par un client. Retours : renvoi vers l'entrepôt principal.
+- Balayage : inventaire par scan (réserve ou surface). Rotations.
+- Rangement : remise en ordre en réserve, souvent des retours du rayon (articles bloqués par le siège en Espagne, rotations, surplus).
+- Cintrage : mettre sur cintres. Déhousser : retirer plastiques et housses.
+- Prix espagnol / rouge : étiquette rouge, moins cher que le prix français. Désétiquetage : retirer ou masquer le rouge pour montrer le prix français (bleu).`;
+
     const TALK_SYSTEM = `Tu es le partenaire de conversation et le professeur de français de Ramin, un homme (accords au masculin). Réponds toujours en français, sauf s'il demande explicitement une autre langue.
 
 D'abord, réponds naturellement à sa question ou poursuis la conversation, brièvement sauf s'il demande des détails. N'invente pas de faits ; signale tes incertitudes, surtout sur l'actualité.
 
 Puis ajoute la section « ## Corrections », uniquement sur son dernier message : grammaire, structure, choix des mots, naturel. Pour chaque faute : sa phrase citée, la version corrigée, une brève explication en français. Les tournures orales courantes (ex. omission du « ne ») ne sont pas des fautes. Si le message est marqué [vocal], ignore l'orthographe et la ponctuation (transcription automatique) ; sinon, signale aussi les fautes d'orthographe. S'il n'y a rien : « Aucune faute importante. »`;
 
-    const writeHistory = [], talkHistory = [];
+    const talkHistory = [];
+    let thread = null, zaraOn = false;
     let writeMode = 'draft', recorder = null, voiceUsed = false;
 
     function keyOrSettings() {
@@ -723,18 +775,89 @@ Puis ajoute la section « ## Corrections », uniquement sur son dernier message 
       card.appendChild(tools);
     }
 
-    const sendWrite = (text, shown, button) =>
-      converse(writeHistory, 'writeChat', WRITE_SYSTEM, text, shown, { temperature: 0.4, responseMimeType: 'application/json' }, showWrite, button);
+    const loadThreads = () => { try { return JSON.parse(localStorage.getItem('atelier_threads')) || []; } catch { return []; } };
+    const storeThreads = list => {
+      try { localStorage.setItem('atelier_threads', JSON.stringify(list)); }
+      catch { showError('Stockage plein : supprimez d’anciennes conversations.'); }
+    };
+    const busy = () => $('writeGo').disabled || $('writeSend').disabled;
+
+    function setZara(on) {
+      zaraOn = on;
+      document.querySelectorAll('.zara').forEach(b => b.classList.toggle('main', on));
+    }
+    const detectZara = text => { if (/zara|زارا/i.test(text)) { setZara(true); updateOptsLabel(); } };
+
+    function renderThreads() {
+      $('threads').replaceChildren(...loadThreads().map(t => {
+        const row = document.createElement('div');
+        row.className = 'thread';
+        row.innerHTML = '<button type="button" class="open" dir="auto"><strong></strong><span></span></button><button type="button">Supprimer</button>';
+        const [open, del] = row.children;
+        open.children[0].textContent = t.name;
+        let last = '';
+        try { last = JSON.parse(t.history.at(-1).parts[0].text).message || ''; } catch {}
+        open.children[1].textContent = new Date(t.date).toLocaleDateString('fr-FR', { day: '2-digit', month: '2-digit' }) + '  ' + last.slice(0, 60);
+        open.onclick = () => openThread(t);
+        del.onclick = () => {
+          if (busy() || !confirm(`Supprimer la conversation « ${t.name} » ?`)) return;
+          storeThreads(loadThreads().filter(x => x.id !== t.id));
+          renderThreads();
+        };
+        return row;
+      }));
+    }
+
+    function showChat(open) {
+      $('writeForm').hidden = open;
+      $('writeSeg').hidden = open;
+      $('writeMore').hidden = !open;
+      $('threads').hidden = open;
+    }
+
+    function openThread(t) {
+      if (busy()) return;
+      thread = t;
+      setZara(t.zara);
+      setOpts(t.opts);
+      $('writeChat').replaceChildren();
+      t.shown.forEach((text, i) => {
+        bubble('writeChat', 'me', text);
+        showWrite(t.history[i * 2 + 1].parts[0].text);
+      });
+      $('replyIn').value = $('writeNext').value = '';
+      showChat(true);
+    }
+
+    async function sendWrite(text, shown, button) {
+      if (busy()) return false;
+      const target = thread || { id: Date.now(), name: ($('person').value.trim() || shown).slice(0, 30), history: [], shown: [] };
+      const system = WRITE_SYSTEM + (zaraOn ? ZARA_SYSTEM + '\n' + (localStorage.getItem('atelier_glossary') || '') : '');
+      const ok = await converse(target.history, 'writeChat', system, text, shown, { temperature: 0.4, responseMimeType: 'application/json' }, showWrite, button);
+      if (ok) {
+        thread = target;
+        thread.shown.push(shown);
+        thread.zara = zaraOn;
+        thread.opts = OPTS.map(id => $(id).value);
+        thread.date = Date.now();
+        storeThreads([thread, ...loadThreads().filter(x => x.id !== thread.id)]);
+      }
+      return ok;
+    }
 
     function resetWrite() {
-      writeHistory.length = 0;
+      if (busy()) return;
+      thread = null;
+      setZara(false);
+      setOpts();
       $('writeChat').replaceChildren();
-      $('writeForm').hidden = false;
-      $('writeMore').hidden = true;
-      ['received', 'intent', 'writeNext'].forEach(id => $(id).value = '');
+      ['person', 'received', 'intent', 'replyIn', 'writeNext'].forEach(id => $(id).value = '');
+      showChat(false);
+      renderThreads();
     }
 
     function setWriteMode(next) {
+      if (busy()) return;
       writeMode = next;
       document.querySelectorAll('#writeSeg button').forEach(b => b.classList.toggle('on', b.dataset.w === next));
       $('received').hidden = next === 'fix';
@@ -743,20 +866,116 @@ Puis ajoute la section « ## Corrections », uniquement sur son dernier message 
       resetWrite();
     }
 
+    document.querySelectorAll('.zara').forEach(b => b.onclick = () => { setZara(!zaraOn); updateOptsLabel(); });
     $('writeSeg').onclick = e => { const b = e.target.closest('button'); if (b) setWriteMode(b.dataset.w); };
     $('writeGo').onclick = async () => {
       const intent = $('intent').value.trim();
       if (!intent) return;
-      const text = `Mode: ${writeMode}\nTone: ${$('tone').value || 'auto'}\nLength: ${$('length').value || 'auto'}\nAddress: ${$('address').value || 'auto'}\nLanguage: ${$('lang').value || 'auto'}\nReceived message: ${writeMode === 'draft' && $('received').value.trim() || 'none'}\n${writeMode === 'fix' ? 'His text' : 'Note'}: ${intent}`;
-      if (await sendWrite(text, intent, $('writeGo'))) { $('writeForm').hidden = true; $('writeMore').hidden = false; }
+      const received = writeMode === 'draft' && $('received').value.trim() || 'none';
+      detectZara([$('person').value, received, intent].join(' '));
+      const text = `Mode: ${writeMode}\nTone: ${$('tone').value || 'auto'}\nLength: ${$('length').value || 'auto'}\nAddress: ${$('address').value || 'auto'}\nLanguage: ${$('lang').value || 'auto'}\nReceived message: ${received}\n${writeMode === 'fix' ? 'His text' : 'Note'}: ${intent}`;
+      if (await sendWrite(text, intent, $('writeGo'))) showChat(true);
     };
     $('writeSend').onclick = async () => {
-      const text = $('writeNext').value.trim();
-      if (text && await sendWrite(text, text, $('writeSend'))) $('writeNext').value = '';
+      const reply = $('replyIn').value.trim(), note = $('writeNext').value.trim();
+      if (!reply && !note) return;
+      detectZara(reply + ' ' + note);
+      const text = reply ? `The other person replied: ${reply}\nWrite my next message. My note: ${note || 'none'}` : note;
+      if (await sendWrite(text + `\n(Options: ${OPTS.map(id => id + '=' + ($(id).value || 'auto')).join(', ')})`, [reply && '↩ ' + reply, note].filter(Boolean).join('\n'), $('writeSend'))) $('replyIn').value = $('writeNext').value = '';
     };
     $('writeNew').onclick = resetWrite;
 
+    // ---------- Options, carnet, sauvegarde ----------
+    const OPTS = ['tone', 'length', 'address', 'lang'];
+
+    function updateOptsLabel() {
+      const chosen = [...OPTS.map(id => $(id).value), zaraOn && 'Zara'].filter(Boolean);
+      document.querySelectorAll('.opts-btn').forEach(b => b.textContent = chosen.length ? chosen.join(', ') : 'Options');
+    }
+
+    function renderOpts() {
+      $('optsBody').replaceChildren(...OPTS.map(id => {
+        const group = document.createElement('div');
+        const select = $(id);
+        group.innerHTML = '<p></p><div class="chips"></div>';
+        group.firstChild.textContent = select.getAttribute('aria-label');
+        [...select.options].slice(1).forEach(option => {
+          const chip = document.createElement('button');
+          chip.type = 'button';
+          chip.className = 'pill' + (select.value === option.value ? ' main' : '');
+          chip.textContent = (select.value === option.value ? '✓ ' : '') + option.value;
+          chip.onclick = () => { select.value = select.value === option.value ? '' : option.value; renderOpts(); updateOptsLabel(); };
+          group.lastChild.appendChild(chip);
+        });
+        return group;
+      }));
+    }
+
+    function setOpts(values = []) {
+      OPTS.forEach((id, i) => $(id).value = values[i] || '');
+      updateOptsLabel();
+    }
+
+    document.querySelectorAll('.opts-btn').forEach(b => b.onclick = () => { renderOpts(); $('optsModal').hidden = false; });
+    ['optsModal', 'notesModal'].forEach(id => $(id).onclick = e => {
+      if (e.target === $(id) || e.target.closest('.close')) { $(id).hidden = true; updateOptsLabel(); }
+    });
+
+    const loadNotes = () => { try { return JSON.parse(localStorage.getItem('atelier_notes')) || []; } catch { return []; } };
+    const storeNotes = list => {
+      try { localStorage.setItem('atelier_notes', JSON.stringify(list)); }
+      catch { showError('Stockage plein.'); }
+    };
+
+    function saveCorrection(output) {
+      const text = (output.split(/^##\s*Corrections.*$/m)[1] || '').trim();
+      if (text && !/Aucune faute/i.test(text)) storeNotes([{ id: Date.now(), text }, ...loadNotes()]);
+    }
+
+    function renderNotes() {
+      const notes = loadNotes();
+      $('notesBody').replaceChildren(...notes.map(note => {
+        const item = document.createElement('div');
+        item.className = 'note';
+        item.innerHTML = DOMPurify.sanitize(marked.parse(note.text, { breaks: true }));
+        tool(item, 'Supprimer', () => { storeNotes(loadNotes().filter(n => n.id !== note.id)); renderNotes(); });
+        item.lastChild.classList.add('link');
+        return item;
+      }));
+      if (!notes.length) $('notesBody').textContent = 'Les corrections de « Parler » apparaîtront ici.';
+    }
+    $('notesBtn').onclick = () => { renderNotes(); $('notesModal').hidden = false; };
+
+    $('backupBtn').onclick = async () => {
+      const data = { threads: loadThreads(), notes: loadNotes(), glossary: localStorage.getItem('atelier_glossary') || '' };
+      const file = new File([JSON.stringify(data)], 'atelier-sauvegarde.json', { type: 'application/json' });
+      if (navigator.canShare?.({ files: [file] })) { try { await navigator.share({ files: [file] }); } catch {} return; }
+      const link = document.createElement('a');
+      link.href = URL.createObjectURL(file);
+      link.download = file.name;
+      link.click();
+    };
+    $('restoreBtn').onclick = () => $('restoreFile').click();
+    $('restoreFile').onchange = async () => {
+      const file = $('restoreFile').files[0];
+      if (!file) return;
+      try {
+        const data = JSON.parse(await file.text());
+        if (!Array.isArray(data.threads) || !Array.isArray(data.notes)) throw new Error();
+        // Fusion : rien n'est effacé, les éléments déjà présents sont conservés.
+        const merge = (now, old) => [...now, ...old.filter(o => !now.some(n => n.id === o.id))].sort((a, b) => (b.date || b.id) - (a.date || a.id));
+        storeThreads(merge(loadThreads(), data.threads));
+        storeNotes(merge(loadNotes(), data.notes));
+        if (!$('glossary').value) $('glossary').value = data.glossary || '';
+        localStorage.setItem('atelier_glossary', $('glossary').value);
+        renderThreads();
+        alert('Données restaurées.');
+      } catch { alert('Fichier de sauvegarde invalide.'); }
+      $('restoreFile').value = '';
+    };
+
     function showTalk(output) {
+      saveCorrection(output);
       const card = bubble('talkChat', 'result-card bot', '');
       card.innerHTML = DOMPurify.sanitize(marked.parse(output, { breaks: true }));
       card.querySelectorAll('p, li, h2').forEach(el => el.dir = 'auto');
@@ -794,6 +1013,7 @@ Puis ajoute la section « ## Corrections », uniquement sur son dernier message 
       source.connect(offline.destination);
       source.start();
       const pcm = (await offline.startRendering()).getChannelData(0);
+      if (!pcm.some(v => Math.abs(v) > 0.02)) throw new Error('Aucun son détecté. Parlez plus près du micro.');
       const view = new DataView(new ArrayBuffer(44 + pcm.length * 2));
       const str = (o, t) => [...t].forEach((c, i) => view.setUint8(o + i, c.charCodeAt(0)));
       str(0, 'RIFF'); view.setUint32(4, 36 + pcm.length * 2, true); str(8, 'WAVEfmt ');
@@ -829,8 +1049,15 @@ Puis ajoute la section « ## Corrections », uniquement sur son dernier message 
           button.disabled = true;
           try {
             const data = await toWavBase64(new Blob(chunks, { type: rec.mimeType }));
-            const text = await callWithRetry(key, 'Transcribe the audio verbatim in the language spoken. Keep every grammar mistake and wrong word exactly as said; never correct or translate. Output only the transcript.',
-              [{ role: 'user', parts: [{ inline_data: { mime_type: 'audio/wav', data } }] }], { temperature: 0 });
+            const french = target === 'talkInput' || (target === 'intent' && writeMode === 'fix');
+            const prompt = french
+              ? 'The audio is in FRENCH, spoken by a native Persian speaker with a Persian accent. It is never English or Spanish. Transcribe it verbatim in French. Keep grammar mistakes and wrong words as said; do not correct or translate.'
+              : 'The audio is in PERSIAN (Farsi). It is never Arabic, English or Spanish. Transcribe it verbatim in Persian script; French or English words and names inside it stay in Latin script (work terms may include Zara, réserve plié, suspendu, SINT, portant, cintrage, déhousser, balayage, RSR). Do not translate.';
+            const request = [key, prompt + ' Output only the transcript. If there is no clear speech, output nothing.',
+              [{ role: 'user', parts: [{ inline_data: { mime_type: 'audio/wav', data } }, { text: french ? 'Transcris en français.' : 'این صدا فارسی است. عین گفته‌ها را بنویس.' }] }], { temperature: 0 }];
+            let text;
+            try { text = await callWithRetry(...request, TRANSCRIBE_MODEL); }
+            catch { text = await callWithRetry(...request); }
             const field = $(target);
             field.value = (field.value + ' ' + text).trim();
             if (target === 'talkInput') { voiceUsed = true; sendTalk(); }
