@@ -95,7 +95,7 @@
     .api-dot { position: absolute; top: 4px; right: 4px; width: 7px; height: 7px; border-radius: 50%; background: var(--text-soft); opacity: 0.45; }
     .api-dot.ready { background: var(--text); opacity: 1; }
 
-    .tabs {
+    .tabs { grid-template-columns: 1fr 1fr !important;
       display: grid;
       grid-template-columns: repeat(3, 1fr);
       gap: 4px;
@@ -220,6 +220,8 @@
     .view .row .start { margin-inline-end: auto; padding-inline: 0; }
     #writeForm > textarea, #writeMore > textarea { border-color: transparent; }
     .chips { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 14px; }
+    .result-card table { display: block; overflow-x: auto; }
+    #history { margin-top: 10px; }
     .note { padding: 10px 0; border-bottom: 1px solid var(--line); font-size: .9rem; }
   </style>
 </head>
@@ -239,8 +241,7 @@
     <div class="error-box" id="errorBox" hidden></div>
     <div id="view-dict">
     <div class="tabs" role="tablist">
-      <button class="tab" type="button" role="tab" data-mode="fr_mode1">FR · Mode 1</button>
-      <button class="tab" type="button" role="tab" data-mode="fr_mode2">FR · Mode 2</button>
+      <button class="tab" type="button" role="tab" data-mode="fr">Français</button>
       <button class="tab" type="button" role="tab" data-mode="fa_syn">Synonymes FA</button>
     </div>
 
@@ -262,6 +263,7 @@
       <div class="skeleton"></div>
     </div>
 
+    <div class="chips" id="history"></div>
     <div class="result" id="result" hidden>
       <div class="result-header">
         <div class="result-meta">
@@ -272,6 +274,8 @@
           <button class="tool-btn" id="speakBtn" type="button">Audio</button>
           <button class="tool-btn" id="summaryBtn" type="button">Synthèse</button>
           <button class="tool-btn" id="copyBtn" type="button">Copier</button>
+          <button class="tool-btn" id="keepBtn" type="button">Garder</button>
+          <button class="tool-btn" id="fullBtn" type="button" hidden>Analyse complète</button>
         </div>
       </div>
       <div class="section-nav" id="sectionNav"></div>
@@ -329,8 +333,17 @@
   <div class="modal-backdrop" id="notesModal" hidden>
     <div class="modal">
       <h2>Carnet d’erreurs</h2>
+      <div class="chips"><button type="button" class="pill main" id="reviewBtn">Réviser</button></div>
       <div id="notesBody"></div>
       <div class="modal-actions"><button type="button" class="primary close">Fermer</button></div>
+    </div>
+  </div>
+
+  <div class="modal-backdrop" id="cardModal" hidden>
+    <div class="modal">
+      <div class="note" id="cardFront" dir="auto"></div>
+      <div class="note" id="cardBack" dir="auto" hidden></div>
+      <div class="modal-actions"><button type="button" class="close">Fermer</button><button type="button" id="flipBtn">Voir</button><button type="button" class="primary" id="nextBtn">Suivant</button></div>
     </div>
   </div>
 
@@ -391,7 +404,6 @@ Sections (analyse approfondie d'un mot ou d'un verbe)
 ## Étymologie : signalez toute incertitude.
 ## Registre
 ## Notes : nuances sémantiques et variations.
-## Conjugaison : obligatoire et complète pour tout verbe (tous les modes et tous les temps, en tableaux) ; section absente pour les autres mots.
 ## Erreurs courantes : avec les formes irrégulières.`,
 
       fa_syn: `تو یک دستیار تخصصی واژگان پارسی سره هستی.
@@ -411,6 +423,7 @@ Sections (analyse approfondie d'un mot ou d'un verbe)
     };
 
     const MODES = {
+      fr: { label: 'Français', placeholder: 'Mot, verbe, expression ou phrase...', dir: 'ltr' },
       fr_mode1: { label: 'FR · Mode 1', placeholder: 'Mot, expression ou phrase...', dir: 'ltr' },
       fr_mode2: { label: 'FR · Mode 2', placeholder: 'Mot isolé ou verbe à analyser...', dir: 'ltr' },
       fa_syn: { label: 'Synonymes FA', placeholder: 'واژه فارسی را وارد کنید...', dir: 'rtl' }
@@ -430,7 +443,7 @@ Sections (analyse approfondie d'un mot ou d'un verbe)
     const result = $('result');
     const resultCard = $('resultCard');
 
-    let mode = 'fr_mode1';
+    let mode = 'fr';
     let lastQuery = '';
     let lastOutput = '';
 
@@ -452,12 +465,22 @@ Sections (analyse approfondie d'un mot ou d'un verbe)
       $('settingsModal').hidden = false;
     }
 
-    function updateModeHint() {
-      const text = queryInput.value.trim();
-      $('modeHint').innerHTML = mode === 'fr_mode1' && text && !/\s/.test(text)
-        ? '<span>Mot isolé détecté — Mode 2 recommandé</span><button type="button">Passer en Mode 2</button>'
-        : '';
-    }
+    PROMPTS.fr = `${FR_ROLE}
+
+Choisissez le format d'après l'entrée.
+A) Un seul mot, ou un verbe (infinitif, forme conjuguée ou pronominal comme « se souvenir ») : analyse approfondie.
+${PROMPTS.fr_mode2.slice(FR_ROLE.length)}
+
+B) Expression, idiome, phrase ou question de grammaire : format court.
+${PROMPTS.fr_mode1.slice(FR_ROLE.length)}
+
+Si, et seulement si, l'entrée est un verbe (ou une locution verbale), ajoutez tout à la fin une ligne « VERBE: infinitif ». N'écrivez jamais la conjugaison vous-même.`;
+
+    const CONJ_SYSTEM = `Vous êtes un conjugueur français exact. Pour le verbe donné, répondez uniquement en Markdown, avec le titre « ## Conjugaison » puis tous les temps, sans en omettre ni abréger aucune personne :
+Indicatif (présent, passé composé, imparfait, plus-que-parfait, passé simple, passé antérieur, futur simple, futur antérieur) ; Subjonctif (présent, passé, imparfait, plus-que-parfait) ; Conditionnel (présent, passé) ; Impératif (présent, passé) ; Infinitif, Participe et Gérondif (présent et passé).
+Un titre « ### » par mode et un tableau par groupe de deux temps (personnes en lignes).`;
+
+    function updateModeHint() {}
 
     function setMode(next) {
       mode = next;
@@ -601,7 +624,22 @@ Sections (analyse approfondie d'un mot ou d'un verbe)
 
       try {
         const userText = requestMode === 'fa_syn' ? `واژه مورد نظر: «${query}»` : query;
-        render(await callWithRetry(apiKey, PROMPTS[requestMode], userText), query, requestMode);
+        let output = await callWithRetry(apiKey, PROMPTS[requestMode], userText);
+        const verb = requestMode !== 'fa_syn' && output.match(/^\W*VERBE\s*:\s*(.+?)\W*$/m)?.[1];
+        output = output.replace(/^\W*VERBE\s*:.*$/m, '').trim();
+        show(output, query, requestMode);
+        if (verb) {
+          $('resultLabel').textContent = 'Conjugaison en cours…';
+          try {
+            output += '\n\n' + await callWithRetry(apiKey, CONJ_SYSTEM, verb, { temperature: 0 }, TRANSCRIBE_MODEL)
+              .catch(() => callWithRetry(apiKey, CONJ_SYSTEM, verb, { temperature: 0 }));
+            show(output, query, requestMode);
+          } catch (error) {
+            $('resultLabel').textContent = MODES[requestMode].label;
+            showError('Conjugaison : ' + error.message);
+          }
+        }
+        remember({ q: query, mode: requestMode, out: output });
       } catch (error) {
         showError(error.message);
       } finally {
@@ -611,9 +649,6 @@ Sections (analyse approfondie d'un mot ou d'un verbe)
     }
 
     tabs.forEach(tab => tab.addEventListener('click', () => setMode(tab.dataset.mode)));
-    $('modeHint').addEventListener('click', event => {
-      if (event.target.closest('button')) setMode('fr_mode2');
-    });
     queryInput.addEventListener('input', updateModeHint);
     queryInput.addEventListener('keydown', event => {
       if ((event.metaKey || event.ctrlKey) && event.key === 'Enter') search();
@@ -697,7 +732,7 @@ Contexte : messages de travail à des collègues de la réserve d'un magasin ZAR
 
 D'abord, réponds naturellement à sa question ou poursuis la conversation, brièvement sauf s'il demande des détails. N'invente pas de faits ; signale tes incertitudes, surtout sur l'actualité.
 
-Puis ajoute la section « ## Corrections », uniquement sur son dernier message : grammaire, structure, choix des mots, naturel. Pour chaque faute : sa phrase citée, la version corrigée, une brève explication en français. Les tournures orales courantes (ex. omission du « ne ») ne sont pas des fautes. Si le message est marqué [vocal], ignore l'orthographe et la ponctuation (transcription automatique) ; sinon, signale aussi les fautes d'orthographe. S'il n'y a rien : « Aucune faute importante. »`;
+Puis ajoute la section « ## Corrections », uniquement sur son dernier message : grammaire, structure, choix des mots, naturel. Une ligne par faute, exactement ainsi : - « sa phrase » → **version corrigée** : brève explication en français. Les tournures orales courantes (ex. omission du « ne ») ne sont pas des fautes. Si le message est marqué [vocal], ignore l'orthographe et la ponctuation (transcription automatique) ; sinon, signale aussi les fautes d'orthographe. S'il n'y a rien : « Aucune faute importante. »`;
 
     const talkHistory = [];
     let thread = null, zaraOn = false;
@@ -918,7 +953,7 @@ Puis ajoute la section « ## Corrections », uniquement sur son dernier message 
     }
 
     document.querySelectorAll('.opts-btn').forEach(b => b.onclick = () => { renderOpts(); $('optsModal').hidden = false; });
-    ['optsModal', 'notesModal'].forEach(id => $(id).onclick = e => {
+    ['optsModal', 'notesModal', 'cardModal'].forEach(id => $(id).onclick = e => {
       if (e.target === $(id) || e.target.closest('.close')) { $(id).hidden = true; updateOptsLabel(); }
     });
 
@@ -944,11 +979,12 @@ Puis ajoute la section « ## Corrections », uniquement sur son dernier message 
         return item;
       }));
       if (!notes.length) $('notesBody').textContent = 'Les corrections de « Parler » apparaîtront ici.';
+      renderWords();
     }
     $('notesBtn').onclick = () => { renderNotes(); $('notesModal').hidden = false; };
 
     $('backupBtn').onclick = async () => {
-      const data = { threads: loadThreads(), notes: loadNotes(), glossary: localStorage.getItem('atelier_glossary') || '' };
+      const data = { threads: loadThreads(), notes: loadNotes(), words: read('atelier_words'), glossary: localStorage.getItem('atelier_glossary') || '' };
       const file = new File([JSON.stringify(data)], 'atelier-sauvegarde.json', { type: 'application/json' });
       if (navigator.canShare?.({ files: [file] })) { try { await navigator.share({ files: [file] }); } catch {} return; }
       const link = document.createElement('a');
@@ -967,6 +1003,7 @@ Puis ajoute la section « ## Corrections », uniquement sur son dernier message 
         const merge = (now, old) => [...now, ...old.filter(o => !now.some(n => n.id === o.id))].sort((a, b) => (b.date || b.id) - (a.date || a.id));
         storeThreads(merge(loadThreads(), data.threads));
         storeNotes(merge(loadNotes(), data.notes));
+        write('atelier_words', merge(read('atelier_words'), data.words || []));
         if (!$('glossary').value) $('glossary').value = data.glossary || '';
         localStorage.setItem('atelier_glossary', $('glossary').value);
         renderThreads();
@@ -974,6 +1011,96 @@ Puis ajoute la section « ## Corrections », uniquement sur son dernier message 
       } catch { alert('Fichier de sauvegarde invalide.'); }
       $('restoreFile').value = '';
     };
+
+    // ---------- Historique, mots gardés, révision ----------
+    const read = key => { try { return JSON.parse(localStorage.getItem(key)) || []; } catch { return []; } };
+    const write = (key, list) => {
+      try { localStorage.setItem(key, JSON.stringify(list)); }
+      catch { showError('Stockage plein.'); }
+    };
+    let current = null;
+
+    function show(output, query, resultMode) {
+      current = { q: query, mode: resultMode, out: output };
+      render(output, query, resultMode);
+      result.hidden = false;
+      $('loadingBox').hidden = true;
+      $('fullBtn').hidden = resultMode === 'fa_syn' || output.includes('## Nature grammaticale');
+      $('keepBtn').textContent = read('atelier_words').some(w => w.q === query) ? 'Gardé' : 'Garder';
+    }
+
+    function renderHistory() {
+      const chip = (label, action) => {
+        const b = document.createElement('button');
+        b.type = 'button';
+        b.className = 'nav-pill';
+        b.dir = 'auto';
+        b.textContent = label;
+        b.onclick = action;
+        return b;
+      };
+      $('history').replaceChildren(...read('atelier_history').map(h => chip(h.q.slice(0, 24), () => {
+        if ($('submitBtn').disabled) return;
+        setMode(MODES[h.mode] ? h.mode : 'fr');
+        show(h.out, h.q, h.mode);
+      })), chip('Carnet →', () => { renderNotes(); $('notesModal').hidden = false; }));
+    }
+
+    function remember(entry) {
+      write('atelier_history', [entry, ...read('atelier_history').filter(h => h.q !== entry.q || h.mode !== entry.mode)].slice(0, 8));
+      renderHistory();
+    }
+
+    $('keepBtn').onclick = () => {
+      if (!current) return;
+      write('atelier_words', [{ id: Date.now(), ...current }, ...read('atelier_words').filter(w => w.q !== current.q)]);
+      $('keepBtn').textContent = 'Gardé';
+    };
+
+    $('fullBtn').onclick = async () => {
+      const key = keyOrSettings();
+      if (!key || !current || $('submitBtn').disabled) return;
+      const { q, mode: m } = current;
+      $('submitBtn').disabled = $('fullBtn').disabled = true;
+      $('resultLabel').textContent = 'Analyse en cours…';
+      try {
+        const output = await callWithRetry(key, PROMPTS.fr_mode2, q);
+        show(output, q, m);
+        remember({ q, mode: m, out: output });
+      } catch (error) { showError(error.message); $('resultLabel').textContent = MODES[m].label; }
+      finally { $('submitBtn').disabled = $('fullBtn').disabled = false; }
+    };
+
+    // Une carte par mot gardé et par faute corrigée (ligne contenant « → »).
+    let deck = [], card = 0;
+    function buildDeck() {
+      const words = read('atelier_words').map(w => ({ front: w.q, back: w.out.split(/^## Conjugaison/m)[0] }));
+      const faults = loadNotes().flatMap(n => n.text.split('\n').filter(l => l.includes('→')).map(line => (
+        { front: line.split('→')[0].replace(/^[\s\-*\d.]+/, ''), back: line.replace(/^\s*[-*]\s*/, '') })));
+      return [...words, ...faults].map(c => [Math.random(), c]).sort((a, b) => a[0] - b[0]).map(x => x[1]);
+    }
+    function showCard() {
+      const c = deck[card];
+      $('cardFront').textContent = c ? c.front : 'Rien à réviser pour l’instant.';
+      $('cardBack').innerHTML = c ? DOMPurify.sanitize(marked.parse(c.back)) : '';
+      $('cardBack').hidden = true;
+    }
+    $('reviewBtn').onclick = () => { deck = buildDeck(); card = 0; showCard(); $('notesModal').hidden = true; $('cardModal').hidden = false; };
+    $('flipBtn').onclick = () => { $('cardBack').hidden = false; };
+    $('nextBtn').onclick = () => { if (deck.length) card = (card + 1) % deck.length; showCard(); };
+
+    function renderWords() {
+      read('atelier_words').forEach(w => {
+        const item = document.createElement('div');
+        item.className = 'note';
+        item.dir = 'auto';
+        item.textContent = w.q + ' ';
+        tool(item, 'Supprimer', () => { write('atelier_words', read('atelier_words').filter(x => x.id !== w.id)); renderNotes(); });
+        item.lastChild.classList.add('link');
+        $('notesBody').prepend(item);
+      });
+    }
+    renderHistory();
 
     function showTalk(output) {
       saveCorrection(output);
