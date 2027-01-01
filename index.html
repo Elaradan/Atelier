@@ -609,7 +609,7 @@
     <div id="view-dict">
       <div class="tabs" role="tablist">
         <button class="tab" type="button" role="tab" data-mode="fr">Français</button>
-        <button class="tab" type="button" role="tab" data-mode="fa_syn">Synonymes FA</button>
+        <button class="tab" type="button" role="tab" data-mode="fa_syn">Parsi</button>
       </div>
 
       <div class="mode-hint" id="modeHint"></div>
@@ -617,7 +617,7 @@
       <div class="input-group">
         <textarea id="queryInput"></textarea>
         <div class="input-actions">
-          <button class="clear-btn" id="clearBtn" type="button" hidden>Effacer</button>
+          <button class="clear-btn" id="clearBtn" type="button">Effacer</button>
           <button class="submit-btn" id="submitBtn" type="button">Rechercher</button>
         </div>
       </div>
@@ -816,7 +816,7 @@ Sections (analyse approfondie d'un mot ou d'un verbe)
       fr: { label: 'Français', placeholder: 'Mot, verbe, expression ou phrase...', dir: 'ltr' },
       fr_mode1: { label: 'FR · Mode 1', placeholder: 'Mot, expression ou phrase...', dir: 'ltr' },
       fr_mode2: { label: 'FR · Mode 2', placeholder: 'Mot isolé ou verbe à analyser...', dir: 'ltr' },
-      fa_syn: { label: 'Synonymes FA', placeholder: 'واژه فارسی را وارد کنید...', dir: 'rtl' }
+      fa_syn: { label: 'Parsi', placeholder: 'واژه فارسی را وارد کنید...', dir: 'rtl' }
     };
 
     const SUMMARY_SECTIONS = {
@@ -938,7 +938,9 @@ Un titre « ### » par mode et un tableau par groupe de deux temps (personnes en
     }
 
     function updateClearVisibility() {
-      $('clearBtn').hidden = !queryInput.value.trim();
+      const bucket = tabBucket(mode);
+      const hasResult = Boolean(tabStates[bucket].output) || !result.hidden;
+      $('clearBtn').hidden = !queryInput.value.trim() && !hasResult;
     }
 
     function setFocusMode(active) {
@@ -959,6 +961,7 @@ Un titre « ### » par mode et un tableau par groupe de deux temps (personnes en
       $('loadingBox').hidden = true;
       setLoadingText('');
       queryInput.value = state.draft;
+      renderHistory();
       updateClearVisibility();
 
       if (!state.output) {
@@ -1079,6 +1082,7 @@ Un titre « ### » par mode et un tableau par groupe de deux temps (personnes en
       $('summaryBtn').hidden = !isFrench;
       setSummary(false);
       result.hidden = false;
+      updateClearVisibility();
     }
 
     async function callGemini(apiKey, systemText, userText, config = {}, model = MODEL, timeoutMs = 25000) {
@@ -1688,6 +1692,8 @@ Puis ajoute la section « ## Corrections », uniquement sur son dernier message 
     }
 
     function renderHistory() {
+      const bucket = tabBucket(mode);
+      const entries = read('atelier_history').filter(h => tabBucket(h.mode || 'fr') === bucket);
       const chip = (label, action) => {
         const b = document.createElement('button');
         b.type = 'button';
@@ -1697,7 +1703,7 @@ Puis ajoute la section « ## Corrections », uniquement sur son dernier message 
         b.onclick = action;
         return b;
       };
-      $('history').replaceChildren(...read('atelier_history').map(h => chip(h.q.slice(0, 24), () => {
+      $('history').replaceChildren(...entries.map(h => chip(h.q.slice(0, 24), () => {
         if ($('submitBtn').disabled) return;
         const targetMode = MODES[h.mode] ? h.mode : 'fr';
         tabStates[tabBucket(targetMode)].draft = h.q;
@@ -1707,7 +1713,7 @@ Puis ajoute la section « ## Corrections », uniquement sur son dernier message 
     }
 
     function remember(entry) {
-      write('atelier_history', [entry, ...read('atelier_history').filter(h => h.q !== entry.q || h.mode !== entry.mode)].slice(0, 8));
+      write('atelier_history', [entry, ...read('atelier_history').filter(h => h.q !== entry.q || tabBucket(h.mode || 'fr') !== tabBucket(entry.mode))].slice(0, 16));
       renderHistory();
     }
 
