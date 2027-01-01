@@ -233,7 +233,7 @@
       white-space: nowrap;
     }
     .tool-btn:hover { background: var(--muted-soft); color: var(--text); }
-    .tool-btn.active { background: var(--muted-soft); color: var(--text); }
+    .tool-btn.active { background: var(--text); color: var(--bg); }
 
     .more-wrap { position: relative; }
     .more-menu {
@@ -342,9 +342,16 @@
     .result-card p { margin-bottom: 8px; }
     .result-card ul, .result-card ol { margin: 4px 0 12px; padding-inline-start: 18px; }
     .result-card section > ul { padding: 0; list-style: none; }
-    .result-card section > ul > li { padding: 8px 0; border-bottom: 1px solid var(--line); }
+    .result-card section > ul > li { padding: 12px 0; border-bottom: 1px solid var(--line); }
     .result-card section > ul > li:last-child { border-bottom: none; }
-    .result-card li > ul { margin: 4px 0 0; list-style: none; padding: 0; color: var(--text-soft); }
+    .result-card li > ul {
+      margin: 8px 0 0;
+      padding-inline-start: 12px;
+      border-inline-start: 2px solid var(--line);
+      list-style: none;
+      color: var(--text-soft);
+    }
+    .result-card li > ul > li + li { margin-top: 3px; }
     .result-card strong { color: var(--muted); }
 
     .result-card table {
@@ -375,6 +382,23 @@
       font-size: 0.7rem;
       font-weight: 600;
       vertical-align: middle;
+    }
+    .say-btn.playing {
+      background: var(--text);
+      color: var(--bg);
+      border-color: var(--text);
+    }
+
+    .nuance-jump {
+      margin-inline-start: auto;
+      padding: 4px 10px;
+      background: var(--muted-soft);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      font-size: 0.72rem;
+      font-weight: 700;
+      color: var(--slate);
+      white-space: nowrap;
     }
 
     .summary .section-nav,
@@ -463,6 +487,18 @@
     body.focus-mode .tabs,
     body.focus-mode #history,
     body.focus-mode .mode-hint { display: none; }
+    body.focus-mode .result-card {
+      padding: 16px 12px 24px;
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: 18px;
+    }
+    @media (prefers-color-scheme: dark) {
+      body.focus-mode .result-card {
+        background: rgba(255, 255, 255, 0.025);
+        border-color: rgba(255, 255, 255, 0.06);
+      }
+    }
 
     .nav button, .seg button { padding: 10px; background: none; border: none; border-radius: 12px; font-weight: 600; font-size: 0.84rem; color: var(--text-soft); }
     .nav .on, .seg .on { background: var(--bg); color: var(--text); box-shadow: 0 2px 8px var(--shadow); }
@@ -841,6 +877,7 @@ Sections (analyse approfondie d'un mot ou d'un verbe)
     let lastQuery = '';
     let lastOutput = '';
     let focusMode = false;
+    let activeSpeechId = null;
 
     const LABELS = { gemini: 'Gemini', groq: 'Groq', openrouter: 'OpenRouter', auto: 'Auto' };
     const FALLBACK_ORDER = ['groq', 'openrouter'];
@@ -947,6 +984,8 @@ Un titre « ### » par mode et un tableau par groupe de deux temps (personnes en
       focusMode = active;
       document.body.classList.toggle('focus-mode', active);
       $('focusBtn').classList.toggle('active', active);
+      $('focusBtn').title = active ? 'Quitter le mode lecture' : 'Mode lecture';
+      $('focusBtn').setAttribute('aria-label', active ? 'Quitter le mode lecture' : 'Mode lecture');
     }
 
     function closeMoreMenu() {
@@ -991,11 +1030,35 @@ Un titre « ### » par mode et un tableau par groupe de deux temps (personnes en
       syncTabView();
     }
 
-    function speak(text) {
+    function syncSpeechButtons() {
+      $('speakBtn').classList.toggle('active', activeSpeechId === 'main');
+      $('speakBtn').textContent = activeSpeechId === 'main' ? 'Stop' : 'Audio';
+      resultCard.querySelectorAll('.say-btn').forEach(btn => {
+        const playing = activeSpeechId === btn.dataset.speechId;
+        btn.classList.toggle('playing', playing);
+        btn.textContent = playing ? 'Stop' : 'Audio';
+      });
+    }
+
+    function stopSpeech() {
+      activeSpeechId = null;
       speechSynthesis.cancel();
+      syncSpeechButtons();
+    }
+
+    function speak(text, id = 'main') {
+      if (activeSpeechId === id) {
+        stopSpeech();
+        return;
+      }
+      speechSynthesis.cancel();
+      activeSpeechId = id;
+      syncSpeechButtons();
       const utterance = new SpeechSynthesisUtterance(text);
       utterance.lang = 'fr-FR';
       utterance.rate = 0.95;
+      utterance.onend = () => { if (activeSpeechId === id) stopSpeech(); };
+      utterance.onerror = () => { if (activeSpeechId === id) stopSpeech(); };
       speechSynthesis.speak(utterance);
     }
 
@@ -1024,17 +1087,33 @@ Un titre « ### » par mode et un tableau par groupe de deux temps (personnes en
     }
 
     function addExampleAudio() {
-      resultCard.querySelectorAll('[data-summary="example"] > ul > li').forEach(item => {
+      resultCard.querySelectorAll('[data-summary="example"] > ul > li').forEach((item, index) => {
         const sentence = item.querySelector('strong');
         if (!sentence) return;
         const button = document.createElement('button');
         button.type = 'button';
         button.className = 'say-btn';
         button.textContent = 'Audio';
+        const speechId = `ex-${index}`;
+        button.dataset.speechId = speechId;
         const text = sentence.textContent;
-        button.addEventListener('click', () => speak(text));
+        button.addEventListener('click', () => speak(text, speechId));
         sentence.after(button);
       });
+      syncSpeechButtons();
+    }
+
+    function highlightSection(section) {
+      if (!section) return;
+      resultCard.querySelectorAll('section.flash').forEach(s => s.classList.remove('flash'));
+      section.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      resultCard.classList.add('spotlight');
+      section.classList.add('flash');
+      clearTimeout(section._flashTimer);
+      section._flashTimer = setTimeout(() => {
+        section.classList.remove('flash');
+        if (!resultCard.querySelector('section.flash')) resultCard.classList.remove('spotlight');
+      }, 1400);
     }
 
     function buildNav() {
@@ -1042,8 +1121,12 @@ Un titre « ### » par mode et un tableau par groupe de deux temps (personnes en
       nav.replaceChildren();
       const headings = [...resultCard.querySelectorAll('h2')];
       nav.hidden = headings.length === 0;
+      let nuanceSection = null;
       headings.forEach(heading => {
         const label = shortHeading(heading.textContent);
+        if (/registre|remarques|notes|pièges|faux-amis/i.test(label) && !nuanceSection) {
+          nuanceSection = heading.parentElement;
+        }
         const pill = document.createElement('button');
         pill.type = 'button';
         pill.className = 'nav-pill';
@@ -1051,19 +1134,18 @@ Un titre « ### » par mode et un tableau par groupe de deux temps (personnes en
         pill.title = label;
         pill.addEventListener('click', () => {
           nav.querySelectorAll('.nav-pill').forEach(p => p.classList.toggle('active', p === pill));
-          const section = heading.parentElement;
-          resultCard.querySelectorAll('section.flash').forEach(s => s.classList.remove('flash'));
-          section.scrollIntoView({ behavior: 'smooth', block: 'center' });
-          resultCard.classList.add('spotlight');
-          section.classList.add('flash');
-          clearTimeout(section._flashTimer);
-          section._flashTimer = setTimeout(() => {
-            section.classList.remove('flash');
-            if (!resultCard.querySelector('section.flash')) resultCard.classList.remove('spotlight');
-          }, 1400);
+          highlightSection(heading.parentElement);
         });
         nav.appendChild(pill);
       });
+      if (nuanceSection) {
+        const jump = document.createElement('button');
+        jump.type = 'button';
+        jump.className = 'nuance-jump';
+        jump.textContent = 'Nuances ↗';
+        jump.addEventListener('click', () => highlightSection(nuanceSection));
+        nav.appendChild(jump);
+      }
     }
 
     function render(output, query, resultMode) {
@@ -1081,6 +1163,7 @@ Un titre « ### » par mode et un tableau par groupe de deux temps (personnes en
       $('speakBtn').hidden = !isFrench || /[\u0600-\u06FF]/.test(query);
       $('summaryBtn').hidden = !isFrench;
       setSummary(false);
+      syncSpeechButtons();
       result.hidden = false;
       updateClearVisibility();
     }
@@ -1204,6 +1287,7 @@ Un titre « ### » par mode et un tableau par groupe de deux temps (personnes en
         return;
       }
 
+      stopSpeech();
       tabStates[bucket].draft = query;
       closeMoreMenu();
       $('errorBox').hidden = true;
@@ -1256,7 +1340,7 @@ Un titre « ### » par mode et un tableau par groupe de deux temps (personnes en
     });
     $('submitBtn').addEventListener('click', search);
     $('clearBtn').addEventListener('click', () => {
-      speechSynthesis.cancel();
+      stopSpeech();
       const bucket = tabBucket(mode);
       tabStates[bucket] = { draft: '', query: '', output: '', mode, fullHidden: true, kept: false };
       queryInput.value = '';
@@ -1287,7 +1371,7 @@ Un titre « ### » par mode et un tableau par groupe de deux temps (personnes en
       if (!e.target.closest('.more-wrap')) closeMoreMenu();
     });
 
-    $('speakBtn').addEventListener('click', () => speak(lastQuery));
+    $('speakBtn').addEventListener('click', () => speak(lastQuery, 'main'));
     $('summaryBtn').addEventListener('click', () => setSummary(!result.classList.contains('summary')));
     $('copyBtn').addEventListener('click', async () => {
       let text = lastOutput;
@@ -1575,6 +1659,12 @@ Puis ajoute la section « ## Corrections », uniquement sur son dernier message 
     $('writeNew').onclick = resetWrite;
 
     const OPTS = ['tone', 'length', 'address', 'lang'];
+    const OPT_VALUES = {
+      tone: ['amical', 'professionnel', 'formel'],
+      length: ['court', 'moyen', 'long'],
+      address: ['tu', 'vous'],
+      lang: ['français', 'anglais', 'email']
+    };
 
     function updateOptsLabel() {
       const count = OPTS.filter(id => $(id).value).length + (zaraOn ? 1 : 0);
@@ -1590,12 +1680,12 @@ Puis ajoute la section « ## Corrections », uniquement sur son dernier message 
         const select = $(id);
         group.innerHTML = '<p></p><div class="chips"></div>';
         group.firstChild.textContent = select.getAttribute('aria-label');
-        [...select.options].slice(1).forEach(option => {
+        (OPT_VALUES[id] || [...select.options].slice(1).map(o => o.value)).forEach(val => {
           const chip = document.createElement('button');
           chip.type = 'button';
-          chip.className = 'pill' + (select.value === option.value ? ' main' : '');
-          chip.textContent = (select.value === option.value ? '✓ ' : '') + option.value;
-          chip.onclick = () => { select.value = select.value === option.value ? '' : option.value; renderOpts(); updateOptsLabel(); };
+          chip.className = 'pill' + (select.value === val ? ' main' : '');
+          chip.textContent = (select.value === val ? '✓ ' : '') + val;
+          chip.onclick = () => { select.value = select.value === val ? '' : val; renderOpts(); updateOptsLabel(); };
           group.lastChild.appendChild(chip);
         });
         return group;
@@ -1921,6 +2011,7 @@ Puis ajoute la section « ## Corrections », uniquement sur son dernier message 
       const b = e.target.closest('button');
       if (!b) return;
       if (recorder) recorder.stop();
+      stopSpeech();
       setFocusMode(false);
       closeMoreMenu();
       document.querySelectorAll('#nav button').forEach(x => x.classList.toggle('on', x === b));
