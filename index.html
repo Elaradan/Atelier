@@ -144,8 +144,8 @@
 
     textarea {
       width: 100%;
-      min-height: 104px;
-      padding: 16px 18px 50px;
+      min-height: 114px;
+      padding: 16px 18px 60px;
       background: var(--surface);
       border: 1px solid var(--border);
       border-radius: 18px;
@@ -157,7 +157,7 @@
     textarea:focus { background: var(--surface-elevated); border-color: var(--text); }
     textarea::placeholder { color: var(--text-soft); opacity: 0.85; }
 
-    .input-actions { position: absolute; bottom: 10px; left: 12px; right: 12px; display: flex; justify-content: space-between; align-items: center; }
+    .input-actions { position: absolute; bottom: 18px; left: 12px; right: 12px; display: flex; justify-content: space-between; align-items: center; }
     .clear-btn { padding: 4px 8px; background: none; border: none; color: var(--text-soft); font-size: 0.8rem; font-weight: 500; }
     .submit-btn { padding: 5px 13px; background: var(--text); color: var(--bg); border: none; border-radius: 999px; font-size: 0.78rem; font-weight: 600; line-height: 1.2; margin-inline-start: auto; }
     .submit-btn:disabled { opacity: 0.35; }
@@ -540,7 +540,7 @@
           <span class="api-dot" id="apiDot"></span>
           <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
             <circle cx="12" cy="12" r="3"/>
-            <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l-.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/>
+            <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l-.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l-.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/>
           </svg>
         </button>
       </div>
@@ -940,35 +940,42 @@ Un titre « ### » par mode et un tableau par groupe de deux temps (personnes en
       result.hidden = false;
     }
 
-    async function callGemini(apiKey, systemText, userText, config = {}, model = MODEL) {
-      const response = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json', 'x-goog-api-key': apiKey },
-        body: JSON.stringify({
-          system_instruction: { parts: [{ text: systemText }] },
-          contents: Array.isArray(userText) ? userText : [{ role: 'user', parts: [{ text: userText }] }],
-          generationConfig: { temperature: 0.2, ...config }
-        })
-      });
-      const data = await response.json();
-      if (!response.ok) {
-        const error = new Error(data.error?.message || 'Erreur API');
-        error.status = response.status;
-        throw error;
+    async function callGemini(apiKey, systemText, userText, config = {}, model = MODEL, timeoutMs = 25000) {
+      const controller = new AbortController();
+      const timer = setTimeout(() => controller.abort(), timeoutMs);
+      try {
+        const response = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json', 'x-goog-api-key': apiKey },
+          signal: controller.signal,
+          body: JSON.stringify({
+            system_instruction: { parts: [{ text: systemText }] },
+            contents: Array.isArray(userText) ? userText : [{ role: 'user', parts: [{ text: userText }] }],
+            generationConfig: { temperature: 0.2, ...config }
+          })
+        });
+        const data = await response.json();
+        if (!response.ok) {
+          const error = new Error(data.error?.message || 'Erreur API');
+          error.status = response.status;
+          throw error;
+        }
+        const parts = data.candidates?.[0]?.content?.parts || [];
+        const text = parts.filter(part => !part.thought).map(part => part.text || '').join('');
+        if (!text) throw new Error('Réponse vide.');
+        return text;
+      } finally {
+        clearTimeout(timer);
       }
-      const parts = data.candidates?.[0]?.content?.parts || [];
-      const text = parts.filter(part => !part.thought).map(part => part.text || '').join('');
-      if (!text) throw new Error('Réponse vide.');
-      return text;
     }
 
     async function callWithRetry(...args) {
       try {
         return await callGemini(...args);
       } catch (error) {
-        const temporary = error instanceof TypeError || error.status === 429 || error.status >= 500;
+        const temporary = error?.name === 'AbortError' || error instanceof TypeError || error.status === 429 || error.status >= 500;
         if (!temporary) throw error;
-        await new Promise(resolve => setTimeout(resolve, 900));
+        await new Promise(resolve => setTimeout(resolve, 400));
         return callGemini(...args);
       }
     }
@@ -1542,7 +1549,7 @@ Puis ajoute la section « ## Corrections », uniquement sur son dernier message 
       const ctx = new (window.AudioContext || window.webkitAudioContext)();
       const audio = await ctx.decodeAudioData(await blob.arrayBuffer());
       ctx.close();
-      const rate = 16000;
+      const rate = 12000;
       const offline = new OfflineAudioContext(1, Math.ceil(audio.duration * rate), rate);
       const source = offline.createBufferSource();
       source.buffer = audio;
@@ -1598,11 +1605,11 @@ Puis ajoute la section « ## Corrections », uniquement sur son dernier message 
             const prompt = french
               ? 'The audio is in FRENCH, spoken by a native Persian speaker with a Persian accent. It is never English or Spanish. Transcribe it verbatim in French. Keep grammar mistakes and wrong words as said; do not correct or translate.'
               : 'The audio is in PERSIAN (Farsi). It is never Arabic, English or Spanish. Transcribe it verbatim in Persian script; French or English words and names inside it stay in Latin script (work terms may include Zara, réserve plié, suspendu, SINT, portant, cintrage, déhousser, balayage, RSR). Do not translate.';
-            const request = [key, prompt + ' Output only the transcript. If there is no clear speech, output nothing.',
-              [{ role: 'user', parts: [{ inline_data: { mime_type: 'audio/wav', data } }, { text: french ? 'Transcris en français.' : 'این صدا فارسی است. عین گفته‌ها را بنویس.' }] }], { temperature: 0 }];
-            let text;
-            try { text = await callWithRetry(...request, TRANSCRIBE_MODEL); }
-            catch { text = await callWithRetry(...request); }
+            const contents = [{ role: 'user', parts: [{ inline_data: { mime_type: 'audio/wav', data } }, { text: french ? 'Transcris en français.' : 'این صدا فارسی است. عین گفته‌ها را بنویس.' }] }];
+            const sys = prompt + ' Output only the transcript. If there is no clear speech, output nothing.';
+            let text = '';
+            try { text = await callGemini(key, sys, contents, { temperature: 0 }, TRANSCRIBE_MODEL, 12000); }
+            catch { text = await callGemini(key, sys, contents, { temperature: 0 }, MODEL, 12000); }
             const field = $(target);
             field.value = (field.value + ' ' + text).trim();
             if (target === 'talkInput') { voiceUsed = true; sendTalk(); }
