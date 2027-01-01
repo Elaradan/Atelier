@@ -185,7 +185,7 @@
     .nav-pill.active { background: var(--muted-soft); border-color: var(--muted); color: var(--text); }
 
     .result-card { padding: 20px 20px; background: var(--surface); border: 1px solid var(--border); border-radius: 16px; font-size: 0.96rem; line-height: 1.75; overflow-x: auto; }
-    .result-card section { border-radius: 8px; transition: background 0.45s; }
+    .result-card section { border-radius: 8px; transition: background 0.45s; scroll-margin-block: 120px; }
     .result-card section.flash { background: var(--muted-soft); }
     .result-card section + section { margin-top: 20px; }
     .result-card h2 {
@@ -500,6 +500,7 @@ Sections (analyse approfondie d'un mot ou d'un verbe)
     let mode = 'fr';
     let lastQuery = '';
     let lastOutput = '';
+    let current = null;
 
     const getApiKey = () => localStorage.getItem('dictionary_api_key') || localStorage.getItem('lexicon_api_key') || '';
 
@@ -533,17 +534,30 @@ Si, et seulement si, l'entrée est un verbe (ou une locution verbale), ajoutez t
 Indicatif (présent, passé composé, imparfait, plus-que-parfait, passé simple, passé antérieur, futur simple, futur antérieur) ; Subjonctif (présent, passé, imparfait, plus-que-parfait) ; Conditionnel (présent, passé) ; Impératif (présent, passé) ; Infinitif, Participe et Gérondif (présent et passé).
 Un titre « ### » par mode et un tableau par groupe de deux temps (personnes en lignes).`;
 
-    function setMode(next) {
-      mode = next;
-      tabs.forEach(tab => tab.classList.toggle('active', tab.dataset.mode === mode));
-      queryInput.placeholder = MODES[mode].placeholder;
-      queryInput.dir = MODES[mode].dir;
-    }
-
     function setStatus(text = '') {
       const el = $('resultStatus');
       el.textContent = text;
       el.hidden = !text;
+    }
+
+    function clearResult() {
+      current = null;
+      lastQuery = '';
+      lastOutput = '';
+      result.hidden = true;
+      resultCard.replaceChildren();
+      $('sectionNav').replaceChildren();
+      $('errorBox').hidden = true;
+      setStatus('');
+      setSummary(false);
+    }
+
+    function setMode(next) {
+      if (mode !== next) clearResult();
+      mode = next;
+      tabs.forEach(tab => tab.classList.toggle('active', tab.dataset.mode === mode));
+      queryInput.placeholder = MODES[mode].placeholder;
+      queryInput.dir = MODES[mode].dir;
     }
 
     function speak(text) {
@@ -599,7 +613,7 @@ Un titre « ### » par mode et un tableau par groupe de deux temps (personnes en
         pill.addEventListener('click', () => {
           nav.querySelectorAll('.nav-pill').forEach(p => p.classList.toggle('active', p === pill));
           const section = heading.parentElement;
-          section.scrollIntoView({ behavior: 'smooth', block: 'start' });
+          section.scrollIntoView({ behavior: 'smooth', block: 'center' });
           section.classList.add('flash');
           setTimeout(() => section.classList.remove('flash'), 900);
         });
@@ -671,9 +685,7 @@ Un titre « ### » par mode et un tableau par groupe de deux temps (personnes en
         return;
       }
 
-      $('errorBox').hidden = true;
-      result.hidden = true;
-      setStatus('');
+      clearResult();
       $('loadingBox').hidden = false;
       $('submitBtn').disabled = true;
 
@@ -699,8 +711,10 @@ Un titre « ### » par mode et un tableau par groupe de deux temps (personnes en
       } catch (error) {
         showError(error.message);
       } finally {
+        setStatus('');
         $('loadingBox').hidden = true;
         $('submitBtn').disabled = false;
+        $('fullBtn').disabled = false;
       }
     }
 
@@ -711,6 +725,7 @@ Un titre « ### » par mode et un tableau par groupe de deux temps (personnes en
     $('submitBtn').addEventListener('click', search);
     $('clearBtn').addEventListener('click', () => {
       queryInput.value = '';
+      clearResult();
       queryInput.focus();
     });
 
@@ -1071,7 +1086,6 @@ Puis ajoute la section « ## Corrections », uniquement sur son dernier message 
       try { localStorage.setItem(key, JSON.stringify(list)); }
       catch { showError('Stockage plein.'); }
     };
-    let current = null;
 
     function show(output, query, resultMode) {
       current = { q: query, mode: resultMode, out: output };
