@@ -10,8 +10,8 @@
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="default">
   <meta name="color-scheme" content="light dark">
-  <meta name="theme-color" content="#D5CFC4" media="(prefers-color-scheme: light)">
-  <meta name="theme-color" content="#1A1A1A" media="(prefers-color-scheme: dark)">
+  <meta name="theme-color" content="#D8D2C7" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#141414" media="(prefers-color-scheme: dark)">
 
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -22,42 +22,47 @@
 
   <style>
     :root {
-      --bg: #D5CFC4;
-      --surface: #C9C2B6;
-      --surface-hover: #BEB6A8;
-      --text: #1A1A1A;
-      --text-soft: #4A4844;
-      --border: #B5AEA1;
-      --line: rgba(181, 174, 161, 0.35);
-      --muted: #5C5549;
-      --muted-soft: rgba(92, 85, 73, 0.14);
-      --slate: #4F5D66;
-      --shadow: rgba(26, 26, 26, 0.08);
-      --backdrop: rgba(26, 26, 26, 0.45);
+      --bg: #D8D2C7;
+      --surface: #CCC5B9;
+      --surface-hover: #C0B8AA;
+      --surface-elevated: #E3DDD3;
+      --text: #161616;
+      --text-soft: #4A4640;
+      --border: rgba(22, 22, 22, 0.14);
+      --line: rgba(22, 22, 22, 0.08);
+      --muted: #554E43;
+      --muted-soft: rgba(79, 93, 102, 0.16);
+      --slate: #43535D;
+      --shadow: rgba(22, 22, 22, 0.08);
+      --backdrop: rgba(18, 18, 18, 0.44);
+      --glass: rgba(216, 210, 199, 0.78);
       --error-bg: #E5C7C2;
       --error-border: #B67D74;
       --error-text: #591C16;
-      --shimmer: #DDD7CC;
+      --shimmer: #E0DBD1;
+      --ease: cubic-bezier(0.22, 1, 0.36, 1);
     }
 
     @media (prefers-color-scheme: dark) {
       :root {
-        --bg: #1A1A1A;
-        --surface: #262626;
-        --surface-hover: #323232;
-        --text: #D5CFC4;
-        --text-soft: #A6A096;
-        --border: #383838;
+        --bg: #141414;
+        --surface: #1F1F1F;
+        --surface-hover: #2A2A2A;
+        --surface-elevated: #272727;
+        --text: #DDD7CC;
+        --text-soft: #A8A298;
+        --border: rgba(255, 255, 255, 0.11);
         --line: rgba(255, 255, 255, 0.06);
-        --muted: #8C8272;
-        --muted-soft: rgba(140, 130, 114, 0.18);
-        --slate: #7D919E;
-        --shadow: rgba(0, 0, 0, 0.35);
-        --backdrop: rgba(0, 0, 0, 0.65);
+        --muted: #988E7F;
+        --muted-soft: rgba(138, 162, 177, 0.2);
+        --slate: #899FAE;
+        --shadow: rgba(0, 0, 0, 0.42);
+        --backdrop: rgba(0, 0, 0, 0.68);
+        --glass: rgba(20, 20, 20, 0.78);
         --error-bg: #3A2220;
         --error-border: #7A3E38;
         --error-text: #F2C4BE;
-        --shimmer: #343434;
+        --shimmer: #2E2E2E;
       }
     }
 
@@ -67,215 +72,491 @@
       background: var(--bg);
       color: var(--text);
       font-family: 'Inter', 'Vazirmatn', -apple-system, sans-serif;
-      line-height: 1.6;
-      padding: env(safe-area-inset-top) 0 env(safe-area-inset-bottom);
+      line-height: 1.62;
+      font-variant-numeric: tabular-nums;
+      padding: env(safe-area-inset-top) 0 calc(96px + env(safe-area-inset-bottom));
+      -webkit-font-smoothing: antialiased;
     }
 
     button, input, textarea, select { font-family: inherit; color: inherit; }
-    button { cursor: pointer; }
+    button { cursor: pointer; transition: transform 160ms var(--ease), background-color 180ms var(--ease), border-color 180ms var(--ease), opacity 180ms var(--ease); }
+    button:active:not(:disabled) { transform: scale(0.97); }
     [hidden] { display: none !important; }
 
-    .container { max-width: 680px; margin: 0 auto; padding: 14px 20px 112px; }
+    .container { max-width: 680px; margin: 0 auto; padding: 18px 18px 28px; }
 
-    header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 18px; padding-top: 4px; }
-    .brand { font-weight: 800; font-size: 1.25rem; letter-spacing: -0.04em; }
+    header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 18px; padding-top: 6px; }
+    .brand { font-weight: 800; font-size: 1.28rem; letter-spacing: -0.045em; }
+    .header-actions { display: flex; align-items: center; gap: 8px; }
 
     .icon-btn {
       position: relative;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      width: auto;
-      height: auto;
-      padding: 6px;
-      background: none;
-      border: none;
-      border-radius: 8px;
-      color: var(--text-soft);
-    }
-    .icon-btn:hover, .icon-btn:active { color: var(--text); }
-
-    .api-dot { position: absolute; top: 5px; right: 5px; width: 6px; height: 6px; border-radius: 50%; background: var(--text-soft); opacity: 0.45; }
-    .api-dot.ready { background: var(--slate); opacity: 1; }
-
-    .tabs, .seg {
       display: grid;
-      grid-template-columns: repeat(2, 1fr);
-      gap: 3px;
-      padding: 3px;
+      place-items: center;
+      width: 38px;
+      height: 38px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 50%;
+      font-size: 0.78rem;
+      font-weight: 700;
+    }
+    .icon-btn:hover { background: var(--surface-hover); }
+    .icon-btn.active { background: var(--text); color: var(--bg); border-color: var(--text); }
+
+    .api-dot { position: absolute; top: 5px; right: 5px; width: 7px; height: 7px; border-radius: 50%; background: var(--text-soft); opacity: 0.45; }
+    .api-dot.ready { background: var(--text); opacity: 1; }
+
+    .tabs {
+      position: relative;
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 4px;
+      padding: 4px;
       margin-bottom: 14px;
       background: var(--surface);
       border: 1px solid var(--border);
-      border-radius: 12px;
+      border-radius: 15px;
     }
-    .tab, .seg button { padding: 8px 10px; background: none; border: none; border-radius: 9px; font-size: 0.84rem; font-weight: 600; color: var(--text-soft); white-space: nowrap; }
-    .tab.active, .seg .on { background: var(--bg); color: var(--text); box-shadow: 0 1px 4px var(--shadow); }
+    .tab {
+      position: relative;
+      z-index: 1;
+      padding: 10px 8px;
+      background: none;
+      border: none;
+      border-radius: 11px;
+      font-size: 0.84rem;
+      font-weight: 600;
+      color: var(--text-soft);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .tab.active {
+      background: var(--bg);
+      color: var(--text);
+      box-shadow: 0 2px 10px var(--shadow);
+    }
 
-    .input-group { position: relative; margin-bottom: 16px; }
+    .mode-hint { display: flex; justify-content: space-between; align-items: center; min-height: 18px; margin-bottom: 10px; padding: 0 4px; font-size: 0.78rem; color: var(--text-soft); }
+
+    .input-group { position: relative; margin-bottom: 14px; }
 
     textarea {
       width: 100%;
-      min-height: 104px;
-      padding: 16px 18px 52px;
+      min-height: 106px;
+      padding: 18px 18px 56px;
       background: var(--surface);
       border: 1px solid var(--border);
-      border-radius: 16px;
-      font-size: 1rem;
+      border-radius: 18px;
+      font-size: 1.03rem;
       resize: none;
       outline: none;
+      transition: background-color 180ms var(--ease), border-color 180ms var(--ease);
     }
-    textarea:focus { background: var(--bg); border-color: var(--text); }
-    textarea::placeholder { color: var(--text-soft); }
+    textarea:focus { background: var(--surface-elevated); border-color: var(--text); }
+    textarea::placeholder { color: var(--text-soft); opacity: 0.85; }
 
-    .input-actions { position: absolute; bottom: 12px; left: 12px; right: 12px; display: flex; justify-content: space-between; align-items: center; }
-    .clear-btn { padding: 6px 10px; background: none; border: none; color: var(--text-soft); font-size: 0.84rem; font-weight: 500; }
-    .submit-btn { padding: 6px 15px; background: var(--text); color: var(--bg); border: none; border-radius: 999px; font-size: 0.82rem; font-weight: 600; }
+    .input-actions { position: absolute; bottom: 12px; left: 14px; right: 14px; display: flex; justify-content: space-between; align-items: center; }
+    .clear-btn { padding: 6px 10px; background: none; border: none; color: var(--text-soft); font-size: 0.82rem; font-weight: 500; }
+    .submit-btn { padding: 7px 16px; background: var(--text); color: var(--bg); border: none; border-radius: 999px; font-size: 0.82rem; font-weight: 600; }
     .submit-btn:disabled { opacity: 0.35; }
 
-    .chips { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 14px; }
+    .chips {
+      display: flex;
+      gap: 6px;
+      margin-bottom: 14px;
+      overflow-x: auto;
+      scrollbar-width: none;
+      padding-bottom: 2px;
+      -webkit-mask-image: linear-gradient(90deg, #000 0, #000 92%, transparent 100%);
+      mask-image: linear-gradient(90deg, #000 0, #000 92%, transparent 100%);
+    }
+    .chips::-webkit-scrollbar { display: none; }
+    .modal .chips { flex-wrap: wrap; overflow: visible; -webkit-mask-image: none; mask-image: none; }
 
-    .result { display: flex; flex-direction: column; gap: 10px; }
+    .result {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      animation: fadeUp 220ms var(--ease);
+    }
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
     .result-header {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      padding-bottom: 12px;
+      border-bottom: 1px solid var(--border);
+    }
+    .result-top {
       display: flex;
       justify-content: space-between;
       align-items: center;
-      gap: 12px;
-      padding-bottom: 10px;
-      border-bottom: 1px solid var(--border);
-      flex-wrap: wrap;
+      gap: 10px;
+      min-width: 0;
     }
     .result-meta {
       display: flex;
       align-items: baseline;
       gap: 8px;
-      flex: 1 1 200px;
       min-width: 0;
+      flex: 1;
     }
     .result-label {
-      font-size: 0.7rem;
+      font-size: 0.68rem;
       font-weight: 700;
       text-transform: uppercase;
-      letter-spacing: 0.08em;
+      letter-spacing: 0.09em;
       color: var(--slate);
       white-space: nowrap;
       flex-shrink: 0;
     }
     .result-query {
-      font-size: 1.05rem;
+      font-size: 1.12rem;
       font-weight: 700;
-      min-width: 0;
+      letter-spacing: -0.02em;
       overflow: hidden;
       text-overflow: ellipsis;
       white-space: nowrap;
     }
-    .result-status {
+    .result-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+
+    .tool-btn {
+      padding: 6px 11px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 999px;
       font-size: 0.76rem;
+      font-weight: 600;
+      white-space: nowrap;
+    }
+    .tool-btn.active { background: var(--muted-soft); border-color: var(--slate); color: var(--text); }
+
+    .more-wrap { position: relative; }
+    .more-menu {
+      position: absolute;
+      inset-inline-end: 0;
+      top: calc(100% + 6px);
+      z-index: 30;
+      min-width: 170px;
+      padding: 6px;
+      background: var(--glass);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      box-shadow: 0 12px 28px var(--shadow);
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+    .more-menu button {
+      width: 100%;
+      text-align: start;
+      padding: 9px 12px;
+      background: none;
+      border: none;
+      border-radius: 10px;
+      font-size: 0.82rem;
+      font-weight: 600;
+    }
+    .more-menu button:hover { background: var(--surface-hover); }
+
+    .section-nav {
+      position: sticky;
+      top: calc(6px + env(safe-area-inset-top));
+      z-index: 20;
+      display: flex;
+      gap: 6px;
+      padding: 6px 8px;
+      margin: 0 -4px;
+      background: var(--glass);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      overflow-x: auto;
+      scrollbar-width: none;
+      -webkit-mask-image: linear-gradient(90deg, transparent 0, #000 18px, #000 calc(100% - 18px), transparent 100%);
+      mask-image: linear-gradient(90deg, transparent 0, #000 18px, #000 calc(100% - 18px), transparent 100%);
+    }
+    .section-nav::-webkit-scrollbar { display: none; }
+
+    .nav-pill {
+      flex: none;
+      padding: 5px 11px;
+      background: transparent;
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      font-size: 0.74rem;
       font-weight: 600;
       color: var(--text-soft);
       white-space: nowrap;
     }
-    .result-actions { display: flex; gap: 4px; flex-wrap: wrap; align-items: center; }
+    .nav-pill.active {
+      background: var(--text);
+      border-color: var(--text);
+      color: var(--bg);
+    }
 
-    .tool-btn { padding: 5px 9px; background: none; border: 1px solid transparent; border-radius: 8px; font-size: 0.78rem; font-weight: 600; color: var(--text-soft); white-space: nowrap; }
-    .tool-btn:hover { color: var(--text); }
-    .tool-btn.active { background: var(--muted-soft); border-color: var(--muted); color: var(--text); }
+    .result-card {
+      padding: 24px 22px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      font-size: 0.97rem;
+      line-height: 1.76;
+      overflow-x: auto;
+    }
+    .result-card section {
+      padding: 4px 6px;
+      border-radius: 12px;
+      transition: background-color 380ms var(--ease), opacity 320ms var(--ease);
+    }
+    .result-card.spotlight section:not(.flash) { opacity: 0.42; }
+    .result-card section.flash {
+      background: var(--muted-soft);
+      box-shadow: 0 0 0 1px var(--border);
+    }
+    .result-card section + section { margin-top: 26px; }
 
-    .section-nav { display: flex; gap: 6px; padding: 2px 0; overflow-x: auto; scrollbar-width: none; }
-    .nav-pill { flex: none; padding: 4px 10px; background: none; border: 1px solid var(--border); border-radius: 999px; font-size: 0.74rem; font-weight: 600; color: var(--text-soft); }
-    .nav-pill.active { background: var(--muted-soft); border-color: var(--muted); color: var(--text); }
-
-    .result-card { padding: 20px 20px; background: var(--surface); border: 1px solid var(--border); border-radius: 16px; font-size: 0.96rem; line-height: 1.75; overflow-x: auto; }
-    .result-card section { border-radius: 8px; transition: background 0.45s; scroll-margin-block: 120px; }
-    .result-card section.flash { background: var(--muted-soft); }
-    .result-card section + section { margin-top: 20px; }
     .result-card h2 {
-      margin-bottom: 8px;
+      margin-bottom: 10px;
       padding-bottom: 6px;
-      border-bottom: 1px solid var(--border);
-      font-size: 0.8rem;
+      border-bottom: 1px solid var(--line);
+      font-size: 0.78rem;
       font-weight: 700;
       text-transform: uppercase;
-      letter-spacing: 0.06em;
+      letter-spacing: 0.08em;
       color: var(--slate);
     }
+    .result-card h3 {
+      margin: 18px 0 8px;
+      font-size: 0.86rem;
+      font-weight: 700;
+      color: var(--text);
+      letter-spacing: 0.02em;
+    }
     .result-card p { margin-bottom: 10px; }
-    .result-card ul, .result-card ol { margin: 4px 0 12px; padding-inline-start: 18px; }
+    .result-card ul, .result-card ol { margin: 4px 0 14px; padding-inline-start: 18px; }
     .result-card section > ul { padding: 0; list-style: none; }
-    .result-card section > ul > li { padding: 8px 0; border-bottom: 1px solid var(--line); }
+    .result-card section > ul > li { padding: 10px 0; border-bottom: 1px solid var(--line); }
     .result-card section > ul > li:last-child { border-bottom: none; }
-    .result-card li > ul { margin: 0; list-style: none; padding: 0; }
+    .result-card li > ul { margin: 4px 0 0; list-style: none; padding: 0; color: var(--text-soft); }
     .result-card strong { color: var(--muted); }
-    .result-card table { width: 100%; margin: 12px 0; border-collapse: collapse; font-size: 0.88rem; }
-    .result-card th, .result-card td { padding: 8px 10px; border-bottom: 1px solid var(--border); text-align: start; }
 
-    .say-btn { margin-inline-start: 8px; padding: 1px 8px; background: none; border: 1px solid var(--border); border-radius: 999px; font-size: 0.72rem; font-weight: 600; color: var(--text-soft); }
+    .result-card table {
+      display: block;
+      width: 100%;
+      margin: 12px 0 18px;
+      border-collapse: collapse;
+      font-size: 0.85rem;
+      overflow-x: auto;
+      background: var(--surface-elevated);
+      border-radius: 12px;
+      border: 1px solid var(--line);
+    }
+    .result-card th, .result-card td { padding: 8px 11px; border-bottom: 1px solid var(--line); text-align: start; white-space: nowrap; }
+    .result-card th {
+      position: sticky;
+      top: 0;
+      background: var(--surface);
+      font-weight: 700;
+      color: var(--slate);
+    }
+
+    .say-btn {
+      margin-inline-start: 8px;
+      padding: 1px 9px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      font-size: 0.7rem;
+      font-weight: 600;
+      vertical-align: middle;
+    }
 
     .summary .section-nav,
     .summary section:not([data-summary]),
     .summary section[data-summary="example"] > ul > li + li { display: none; }
 
-    .loading { display: flex; flex-direction: column; gap: 10px; padding: 20px; background: var(--surface); border: 1px solid var(--border); border-radius: 16px; }
+    .loading { display: flex; flex-direction: column; gap: 10px; padding: 22px; background: var(--surface); border: 1px solid var(--border); border-radius: 20px; }
     .skeleton { height: 13px; border-radius: 6px; background: linear-gradient(90deg, var(--surface) 25%, var(--shimmer) 50%, var(--surface) 75%); background-size: 200% 100%; animation: shimmer 1.4s infinite; }
     @keyframes shimmer { from { background-position: 200% 0; } to { background-position: -200% 0; } }
 
-    .error-box { margin-bottom: 14px; padding: 11px 14px; background: var(--error-bg); color: var(--error-text); border-left: 2px solid var(--error-border); border-radius: 0 10px 10px 0; font-size: 0.86rem; font-weight: 500; }
+    .error-box { margin-bottom: 14px; padding: 13px 16px; background: var(--error-bg); color: var(--error-text); border: 1px solid var(--error-border); border-radius: 14px; font-size: 0.88rem; }
 
-    .modal-backdrop { position: fixed; inset: 0; z-index: 100; display: flex; align-items: center; justify-content: center; padding: 20px; background: var(--backdrop); backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px); }
-    .modal { width: 100%; max-width: 420px; max-height: 85vh; overflow-y: auto; padding: 22px; background: var(--bg); border: 1px solid var(--border); border-radius: 20px; }
-    .modal h2 { font-size: 1.08rem; margin-bottom: 8px; }
-    .modal p { margin-bottom: 14px; font-size: 0.85rem; line-height: 1.5; color: var(--text-soft); }
-    .modal input, .modal textarea { width: 100%; margin-bottom: 12px; padding: 12px 14px; background: var(--surface); border: 1px solid var(--border); border-radius: 12px; font-size: 0.95rem; outline: none; }
-    .modal input[type="password"] { direction: ltr; }
-    .modal textarea { min-height: 80px; font-size: 15px; }
-    .modal .link { background: none; border-color: transparent; color: var(--text-soft); padding-inline: 4px; }
-    .modal-actions { display: flex; gap: 8px; margin-top: 8px; }
-    .modal-actions button { flex: 1; padding: 11px; background: var(--surface); border: 1px solid var(--border); border-radius: 999px; font-weight: 600; font-size: 0.88rem; }
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 100;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      background: var(--backdrop);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+    }
+    .modal {
+      width: 100%;
+      max-width: 440px;
+      max-height: 86vh;
+      overflow-y: auto;
+      padding: 24px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 22px;
+      box-shadow: 0 24px 48px var(--shadow);
+      animation: fadeUp 200ms var(--ease);
+    }
+    .modal h2 { font-size: 1.12rem; margin-bottom: 8px; }
+    .modal p { margin-bottom: 14px; font-size: 0.86rem; line-height: 1.5; color: var(--text-soft); }
+    .modal input { width: 100%; margin-bottom: 12px; padding: 12px 14px; background: var(--surface); border: 1px solid var(--border); border-radius: 12px; font-size: 0.95rem; outline: none; direction: ltr; }
+    .modal textarea { min-height: 84px; padding: 12px 14px; font-size: 16px; margin-bottom: 12px; }
+    .modal-actions { display: flex; gap: 10px; margin-top: 8px; }
+    .modal-actions button { flex: 1; padding: 11px; background: var(--surface); border: 1px solid var(--border); border-radius: 999px; font-weight: 600; }
     .modal-actions .primary { background: var(--text); color: var(--bg); border-color: var(--text); }
+    .modal .link { background: none; border-color: transparent; color: var(--text-soft); }
 
-    .nav { position: fixed; left: 0; right: 0; bottom: 0; z-index: 50; display: grid; grid-template-columns: repeat(3, 1fr); gap: 3px; padding: 8px 12px calc(8px + env(safe-area-inset-bottom)); background: var(--bg); border-top: 1px solid var(--border); }
-    .nav button { padding: 9px 8px; background: none; border: none; border-radius: 10px; font-weight: 600; font-size: 0.84rem; color: var(--text-soft); }
-    .nav .on { background: var(--surface); color: var(--text); }
+    @media (max-width: 600px) {
+      .modal-backdrop { align-items: flex-end; padding: 0; }
+      .modal {
+        max-width: none;
+        max-height: 88dvh;
+        border-bottom-left-radius: 0;
+        border-bottom-right-radius: 0;
+        padding: 14px 20px calc(22px + env(safe-area-inset-bottom));
+      }
+      .modal::before {
+        content: "";
+        display: block;
+        width: 38px;
+        height: 4px;
+        margin: 0 auto 14px;
+        border-radius: 999px;
+        background: var(--border);
+      }
+    }
 
-    .view textarea { min-height: 78px; padding: 12px 16px; margin-bottom: 10px; font-size: 0.98rem; }
-    #writeForm > textarea, #writeMore > textarea { border-color: transparent; }
+    .nav {
+      position: fixed;
+      left: 12px;
+      right: 12px;
+      bottom: calc(10px + env(safe-area-inset-bottom));
+      z-index: 50;
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 4px;
+      padding: 5px;
+      background: var(--glass);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      box-shadow: 0 12px 30px var(--shadow);
+      transition: transform 220ms var(--ease), opacity 220ms var(--ease);
+    }
+    body.focus-mode .nav { transform: translateY(140%); opacity: 0; pointer-events: none; }
+    body.focus-mode .input-group,
+    body.focus-mode .tabs,
+    body.focus-mode #history,
+    body.focus-mode .mode-hint { display: none; }
+
+    .nav button, .seg button { padding: 10px; background: none; border: none; border-radius: 14px; font-weight: 600; font-size: 0.84rem; color: var(--text-soft); }
+    .nav .on, .seg .on { background: var(--bg); color: var(--text); box-shadow: 0 2px 8px var(--shadow); }
+    .seg { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; padding: 4px; margin-bottom: 12px; background: var(--surface); border: 1px solid var(--border); border-radius: 15px; }
+    .view textarea { min-height: 82px; padding: 14px 16px; margin-bottom: 10px; font-size: 1rem; }
     .opts { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 10px; }
-    select { width: 100%; padding: 9px 12px; background: var(--surface); color: var(--text); border: 1px solid var(--border); border-radius: 12px; font-size: 15px; }
-
-    .row { display: flex; gap: 8px; justify-content: flex-end; align-items: center; margin-bottom: 16px; flex-wrap: wrap; }
-    .row .start { margin-inline-end: auto; padding-inline: 4px; }
-    .pill { padding: 7px 14px; background: var(--surface); border: 1px solid var(--border); border-radius: 999px; font-weight: 600; font-size: 0.82rem; }
-    .view .row .pill:not(.main):not(.rec) { background: none; border-color: var(--border); color: var(--text-soft); }
+    select { width: 100%; padding: 9px 12px; background: var(--surface); color: var(--text); border: 1px solid var(--border); border-radius: 12px; font: inherit; font-size: 16px; }
+    .row { display: flex; gap: 8px; justify-content: flex-end; align-items: center; margin-bottom: 16px; }
+    .row .start { margin-inline-end: auto; padding-inline: 0; }
+    .pill { padding: 8px 15px; background: var(--surface); border: 1px solid var(--border); border-radius: 999px; font-weight: 600; font-size: 0.83rem; white-space: nowrap; }
     .pill.main { background: var(--text); color: var(--bg); border-color: var(--text); }
-    .pill.rec { background: var(--error-bg); color: var(--error-text); border-color: var(--error-border); }
+    .pill.rec {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      background: var(--error-bg);
+      color: var(--error-text);
+      border-color: var(--error-border);
+    }
+    .rec-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: currentColor;
+      animation: pulse 1s infinite ease-in-out;
+    }
+    @keyframes pulse { 0%, 100% { opacity: 1; transform: scale(1); } 50% { opacity: 0.35; transform: scale(0.75); } }
     .pill:disabled { opacity: 0.35; }
+    .view .row .pill:not(.main):not(.rec) { background: none; border-color: transparent; color: var(--text-soft); }
 
-    .chat { display: flex; flex-direction: column; gap: 10px; margin-bottom: 14px; }
-    .me { align-self: flex-end; max-width: 85%; padding: 10px 14px; background: var(--surface); border: 1px solid var(--border); border-radius: 16px; white-space: pre-wrap; font-size: 0.94rem; }
-    .bot { align-self: stretch; max-width: 100%; white-space: normal; }
-    .bot .text { white-space: pre-wrap; }
-    .bot .tools { display: flex; gap: 6px; margin-top: 10px; flex-wrap: wrap; }
+    .chat { display: flex; flex-direction: column; gap: 12px; margin-bottom: 14px; }
+    .me {
+      align-self: flex-end;
+      max-width: 84%;
+      padding: 11px 15px;
+      background: var(--surface-elevated);
+      border: 1px solid var(--border);
+      border-radius: 18px 18px 4px 18px;
+      white-space: pre-wrap;
+      animation: fadeUp 180ms var(--ease);
+    }
+    .bot { align-self: stretch; white-space: normal; animation: fadeUp 200ms var(--ease); }
+    .bot .mail-badge {
+      display: inline-block;
+      margin-bottom: 8px;
+      padding: 3px 10px;
+      background: var(--muted-soft);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      font-size: 0.76rem;
+      font-weight: 700;
+      color: var(--slate);
+    }
+    .bot .text { white-space: pre-wrap; margin-bottom: 8px; }
+    .bot .tools { display: flex; gap: 8px; margin-top: 10px; flex-wrap: wrap; }
 
-    #threads { margin-top: 8px; }
-    .thread { display: flex; align-items: center; gap: 6px; padding: 4px 0; border-bottom: 1px solid var(--line); }
-    .thread button { background: none; border: none; padding: 6px 8px; font-size: 0.8rem; color: var(--text-soft); }
-    .thread .open { flex: 1; min-width: 0; text-align: start; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .thread { display: flex; align-items: center; gap: 8px; margin-bottom: 8px; padding: 2px 4px; background: var(--surface); border: 1px solid var(--border); border-radius: 14px; }
+    .thread button { background: none; border: none; padding: 8px 12px; font-size: 0.8rem; }
+    .thread .open { flex: 1; min-width: 0; text-align: start; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; color: var(--text-soft); }
     .thread .open strong { color: var(--text); margin-inline-end: 8px; }
 
-    #history { margin-top: 8px; }
-    .note { padding: 10px 0; border-bottom: 1px solid var(--line); font-size: 0.9rem; display: flex; flex-direction: column; gap: 6px; }
+    #writeForm > textarea, #writeMore > textarea { border-color: transparent; }
+    #history { margin-top: 6px; }
+    .note { padding: 11px 0; border-bottom: 1px solid var(--line); font-size: 0.9rem; }
   </style>
 </head>
 <body>
   <div class="container">
     <header>
       <div class="brand">Atelier</div>
-      <button class="icon-btn" id="settingsBtn" type="button" aria-label="Paramètres API">
-        <span class="api-dot" id="apiDot"></span>
-        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
-          <circle cx="12" cy="12" r="3"/>
-          <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06-.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/>
-        </svg>
-      </button>
+      <div class="header-actions">
+        <button class="icon-btn" id="focusBtn" type="button" title="Mode lecture" aria-label="Mode lecture" hidden>
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7Z"/>
+            <circle cx="12" cy="12" r="3"/>
+          </svg>
+        </button>
+        <button class="icon-btn" id="settingsBtn" type="button" aria-label="Paramètres API">
+          <span class="api-dot" id="apiDot"></span>
+          <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="3"/>
+            <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/>
+          </svg>
+        </button>
+      </div>
     </header>
 
     <div class="error-box" id="errorBox" hidden></div>
@@ -286,10 +567,12 @@
         <button class="tab" type="button" role="tab" data-mode="fa_syn">Synonymes FA</button>
       </div>
 
+      <div class="mode-hint" id="modeHint"></div>
+
       <div class="input-group">
         <textarea id="queryInput"></textarea>
         <div class="input-actions">
-          <button class="clear-btn" id="clearBtn" type="button">Effacer</button>
+          <button class="clear-btn" id="clearBtn" type="button" hidden>Effacer</button>
           <button class="submit-btn" id="submitBtn" type="button">Rechercher</button>
         </div>
       </div>
@@ -305,20 +588,26 @@
 
       <div class="result" id="result" hidden>
         <div class="result-header">
-          <div class="result-meta">
-            <span class="result-label" id="resultLabel"></span>
-            <span class="result-query" id="resultQuery" dir="auto"></span>
+          <div class="result-top">
+            <div class="result-meta">
+              <span class="result-label" id="resultLabel"></span>
+              <span class="result-query" id="resultQuery" dir="auto"></span>
+            </div>
+            <div class="result-actions">
+              <button class="tool-btn" id="speakBtn" type="button">Audio</button>
+              <button class="tool-btn" id="summaryBtn" type="button">Synthèse</button>
+              <div class="more-wrap">
+                <button class="tool-btn" id="moreBtn" type="button" aria-expanded="false">•••</button>
+                <div class="more-menu" id="moreMenu" hidden>
+                  <button id="copyBtn" type="button">Copier</button>
+                  <button id="keepBtn" type="button">Garder</button>
+                  <button id="fullBtn" type="button" hidden>Analyse complète</button>
+                </div>
+              </div>
+            </div>
           </div>
-          <div class="result-actions">
-            <span class="result-status" id="resultStatus" hidden></span>
-            <button class="tool-btn" id="speakBtn" type="button">Audio</button>
-            <button class="tool-btn" id="summaryBtn" type="button">Synthèse</button>
-            <button class="tool-btn" id="copyBtn" type="button">Copier</button>
-            <button class="tool-btn" id="keepBtn" type="button">Garder</button>
-            <button class="tool-btn" id="fullBtn" type="button" hidden>Analyse complète</button>
-          </div>
+          <div class="section-nav" id="sectionNav"></div>
         </div>
-        <div class="section-nav" id="sectionNav"></div>
         <div class="result-card" id="resultCard"></div>
       </div>
     </div>
@@ -332,22 +621,13 @@
         <textarea id="person" dir="auto" rows="1" placeholder="Nom de la personne (facultatif)" style="min-height:0"></textarea>
         <textarea id="received" dir="auto" placeholder="Message reçu (facultatif)"></textarea>
         <textarea id="intent" dir="auto"></textarea>
-        <div class="row">
-          <button type="button" class="pill start opts-btn">Options</button>
-          <button type="button" class="pill" data-mic="intent" aria-label="Micro"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true" style="display:block"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21"/></svg></button>
-          <button type="button" class="pill main" id="writeGo">Rédiger</button>
-        </div>
+        <div class="row"><button type="button" class="pill start opts-btn">Options</button><button type="button" class="pill" data-mic="intent" aria-label="Micro"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true" style="display:block"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21"/></svg></button><button type="button" class="pill main" id="writeGo">Rédiger</button></div>
       </div>
       <div class="chat" id="writeChat"></div>
       <div id="writeMore" hidden>
         <textarea id="replyIn" dir="auto" placeholder="Réponse reçue (collez ici)"></textarea>
         <textarea id="writeNext" dir="auto" placeholder="چه چیزی را تغییر بدهم؟ یا سؤالت را بپرس"></textarea>
-        <div class="row">
-          <button type="button" class="pill start" id="writeNew">Retour</button>
-          <button type="button" class="pill opts-btn">Options</button>
-          <button type="button" class="pill" data-mic="writeNext" aria-label="Micro"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true" style="display:block"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21"/></svg></button>
-          <button type="button" class="pill main" id="writeSend">Envoyer</button>
-        </div>
+        <div class="row"><button type="button" class="pill start" id="writeNew">Retour</button><button type="button" class="pill opts-btn">Options</button><button type="button" class="pill" data-mic="writeNext" aria-label="Micro"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true" style="display:block"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21"/></svg></button><button type="button" class="pill main" id="writeSend">Envoyer</button></div>
       </div>
       <div id="threads"></div>
     </div>
@@ -355,12 +635,7 @@
     <div class="view" id="view-talk" hidden>
       <div class="chat" id="talkChat"></div>
       <textarea id="talkInput" placeholder="Écrivez en français ou touchez Parler"></textarea>
-      <div class="row">
-        <button type="button" class="pill start" id="notesBtn">Carnet</button>
-        <button type="button" class="pill" id="talkNew">Nouveau</button>
-        <button type="button" class="pill" data-mic="talkInput" aria-label="Micro"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true" style="display:block"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21"/></svg></button>
-        <button type="button" class="pill main" id="talkSend">Envoyer</button>
-      </div>
+      <div class="row"><button type="button" class="pill start" id="notesBtn">Carnet</button><button type="button" class="pill" id="talkNew">Nouveau</button><button type="button" class="pill" data-mic="talkInput" aria-label="Micro"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true" style="display:block"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21"/></svg></button><button type="button" class="pill main" id="talkSend">Envoyer</button></div>
     </div>
   </div>
 
@@ -498,11 +773,17 @@ Sections (analyse approfondie d'un mot ou d'un verbe)
     const resultCard = $('resultCard');
 
     let mode = 'fr';
+    const tabStates = {
+      fr: { query: '', output: '', mode: 'fr', fullHidden: true, kept: false },
+      fa_syn: { query: '', output: '', mode: 'fa_syn', fullHidden: true, kept: false }
+    };
     let lastQuery = '';
     let lastOutput = '';
-    let current = null;
+    let focusMode = false;
 
     const getApiKey = () => localStorage.getItem('dictionary_api_key') || localStorage.getItem('lexicon_api_key') || '';
+    const isFaTab = m => m === 'fa_syn';
+    const tabBucket = m => (isFaTab(m) ? 'fa_syn' : 'fr');
 
     function updateApiDot() {
       $('apiDot').classList.toggle('ready', Boolean(getApiKey()));
@@ -534,30 +815,51 @@ Si, et seulement si, l'entrée est un verbe (ou une locution verbale), ajoutez t
 Indicatif (présent, passé composé, imparfait, plus-que-parfait, passé simple, passé antérieur, futur simple, futur antérieur) ; Subjonctif (présent, passé, imparfait, plus-que-parfait) ; Conditionnel (présent, passé) ; Impératif (présent, passé) ; Infinitif, Participe et Gérondif (présent et passé).
 Un titre « ### » par mode et un tableau par groupe de deux temps (personnes en lignes).`;
 
-    function setStatus(text = '') {
-      const el = $('resultStatus');
-      el.textContent = text;
-      el.hidden = !text;
+    function updateClearVisibility() {
+      $('clearBtn').hidden = !queryInput.value.trim();
     }
 
-    function clearResult() {
-      current = null;
-      lastQuery = '';
-      lastOutput = '';
-      result.hidden = true;
-      resultCard.replaceChildren();
-      $('sectionNav').replaceChildren();
-      $('errorBox').hidden = true;
-      setStatus('');
-      setSummary(false);
+    function setFocusMode(active) {
+      focusMode = active;
+      document.body.classList.toggle('focus-mode', active);
+      $('focusBtn').classList.toggle('active', active);
+    }
+
+    function closeMoreMenu() {
+      $('moreMenu').hidden = true;
+      $('moreBtn').setAttribute('aria-expanded', 'false');
+    }
+
+    function syncTabView() {
+      const bucket = tabBucket(mode);
+      const state = tabStates[bucket];
+      closeMoreMenu();
+      $('loadingBox').hidden = true;
+
+      if (!state.output) {
+        result.hidden = true;
+        $('focusBtn').hidden = true;
+        setFocusMode(false);
+        lastQuery = '';
+        lastOutput = '';
+        current = null;
+        return;
+      }
+
+      render(state.output, state.query, state.mode);
+      current = { q: state.query, mode: state.mode, out: state.output };
+      $('fullBtn').hidden = state.fullHidden;
+      $('keepBtn').textContent = state.kept ? 'Gardé' : 'Garder';
+      $('focusBtn').hidden = false;
     }
 
     function setMode(next) {
-      if (mode !== next) clearResult();
       mode = next;
-      tabs.forEach(tab => tab.classList.toggle('active', tab.dataset.mode === mode));
-      queryInput.placeholder = MODES[mode].placeholder;
-      queryInput.dir = MODES[mode].dir;
+      const activeBucket = tabBucket(next);
+      tabs.forEach(tab => tab.classList.toggle('active', tab.dataset.mode === activeBucket));
+      queryInput.placeholder = MODES[next].placeholder;
+      queryInput.dir = MODES[next].dir;
+      syncTabView();
     }
 
     function speak(text) {
@@ -605,7 +907,9 @@ Un titre « ### » par mode et un tableau par groupe de deux temps (personnes en
     function buildNav() {
       const nav = $('sectionNav');
       nav.replaceChildren();
-      resultCard.querySelectorAll('h2').forEach(heading => {
+      const headings = [...resultCard.querySelectorAll('h2')];
+      nav.hidden = headings.length === 0;
+      headings.forEach(heading => {
         const pill = document.createElement('button');
         pill.type = 'button';
         pill.className = 'nav-pill';
@@ -613,9 +917,15 @@ Un titre « ### » par mode et un tableau par groupe de deux temps (personnes en
         pill.addEventListener('click', () => {
           nav.querySelectorAll('.nav-pill').forEach(p => p.classList.toggle('active', p === pill));
           const section = heading.parentElement;
+          resultCard.querySelectorAll('section.flash').forEach(s => s.classList.remove('flash'));
           section.scrollIntoView({ behavior: 'smooth', block: 'center' });
+          resultCard.classList.add('spotlight');
           section.classList.add('flash');
-          setTimeout(() => section.classList.remove('flash'), 900);
+          clearTimeout(section._flashTimer);
+          section._flashTimer = setTimeout(() => {
+            section.classList.remove('flash');
+            if (!resultCard.querySelector('section.flash')) resultCard.classList.remove('spotlight');
+          }, 1400);
         });
         nav.appendChild(pill);
       });
@@ -624,11 +934,11 @@ Un titre « ### » par mode et un tableau par groupe de deux temps (personnes en
     function render(output, query, resultMode) {
       lastQuery = query;
       lastOutput = output;
-      const isFrench = resultMode !== 'fa_syn';
+      const isFrench = !isFaTab(resultMode);
 
       resultCard.dir = MODES[resultMode].dir;
       buildSections(DOMPurify.sanitize(marked.parse(output, { breaks: true })));
-      resultCard.querySelectorAll('h2, p, li, th, td').forEach(el => el.dir = 'auto');
+      resultCard.querySelectorAll('h2, h3, p, li, th, td').forEach(el => el.dir = 'auto');
       if (isFrench) addExampleAudio();
       buildNav();
 
@@ -677,6 +987,7 @@ Un titre « ### » par mode et un tableau par groupe de deux temps (personnes en
       const query = queryInput.value.trim();
       const apiKey = getApiKey();
       const requestMode = mode;
+      const bucket = tabBucket(requestMode);
 
       if (!query || $('submitBtn').disabled) return;
       if (!apiKey) {
@@ -685,48 +996,66 @@ Un titre « ### » par mode et un tableau par groupe de deux temps (personnes en
         return;
       }
 
-      clearResult();
+      closeMoreMenu();
+      $('errorBox').hidden = true;
+      result.hidden = true;
       $('loadingBox').hidden = false;
       $('submitBtn').disabled = true;
 
       try {
-        const userText = requestMode === 'fa_syn' ? `واژه مورد نظر: «${query}»` : query;
+        const userText = isFaTab(requestMode) ? `واژه مورد نظر: «${query}»` : query;
         let output = await callWithRetry(apiKey, PROMPTS[requestMode], userText);
-        const verb = requestMode !== 'fa_syn' && output.match(/^\W*VERBE\s*:\s*(.+?)\W*$/m)?.[1];
+        const verb = !isFaTab(requestMode) && output.match(/^\W*VERBE\s*:\s*(.+?)\W*$/m)?.[1];
         output = output.replace(/^\W*VERBE\s*:.*$/m, '').trim();
         show(output, query, requestMode);
         if (verb) {
-          setStatus('Conjugaison…');
+          $('resultLabel').textContent = 'Conjugaison en cours…';
           try {
             output += '\n\n' + await callWithRetry(apiKey, CONJ_SYSTEM, verb, { temperature: 0 }, TRANSCRIBE_MODEL)
               .catch(() => callWithRetry(apiKey, CONJ_SYSTEM, verb, { temperature: 0 }));
             show(output, query, requestMode);
           } catch (error) {
+            $('resultLabel').textContent = MODES[requestMode].label;
             showError('Conjugaison : ' + error.message);
-          } finally {
-            setStatus('');
           }
         }
+        tabStates[bucket] = {
+          query,
+          output,
+          mode: requestMode,
+          fullHidden: isFaTab(requestMode) || output.includes('## Nature grammaticale'),
+          kept: read('atelier_words').some(w => w.q === query)
+        };
         remember({ q: query, mode: requestMode, out: output });
       } catch (error) {
         showError(error.message);
       } finally {
-        setStatus('');
         $('loadingBox').hidden = true;
         $('submitBtn').disabled = false;
-        $('fullBtn').disabled = false;
       }
     }
 
     tabs.forEach(tab => tab.addEventListener('click', () => setMode(tab.dataset.mode)));
+    queryInput.addEventListener('input', updateClearVisibility);
     queryInput.addEventListener('keydown', event => {
       if ((event.metaKey || event.ctrlKey) && event.key === 'Enter') search();
     });
     $('submitBtn').addEventListener('click', search);
     $('clearBtn').addEventListener('click', () => {
       queryInput.value = '';
-      clearResult();
+      updateClearVisibility();
       queryInput.focus();
+    });
+
+    $('focusBtn').addEventListener('click', () => setFocusMode(!focusMode));
+    $('moreBtn').addEventListener('click', e => {
+      e.stopPropagation();
+      const open = $('moreMenu').hidden;
+      $('moreMenu').hidden = !open;
+      $('moreBtn').setAttribute('aria-expanded', String(open));
+    });
+    document.addEventListener('click', e => {
+      if (!e.target.closest('.more-wrap')) closeMoreMenu();
     });
 
     $('speakBtn').addEventListener('click', () => speak(lastQuery));
@@ -751,7 +1080,7 @@ Un titre « ### » par mode et un tableau par groupe de deux temps (personnes en
       } catch {
         $('copyBtn').textContent = 'Erreur';
       }
-      setTimeout(() => $('copyBtn').textContent = 'Copier', 1400);
+      setTimeout(() => { $('copyBtn').textContent = 'Copier'; closeMoreMenu(); }, 1100);
     });
 
     $('settingsBtn').addEventListener('click', openSettings);
@@ -805,7 +1134,7 @@ Puis ajoute la section « ## Corrections », uniquement sur son dernier message 
 
     const talkHistory = [];
     let thread = null, zaraOn = false;
-    let writeMode = 'draft', recorder = null, voiceUsed = false;
+    let writeMode = 'draft', recorder = null, recTimer = null, voiceUsed = false;
 
     function keyOrSettings() {
       const key = getApiKey();
@@ -819,7 +1148,7 @@ Puis ajoute la section « ## Corrections », uniquement sur son dernier message 
       el.dir = 'auto';
       el.textContent = text;
       $(chat).appendChild(el);
-      el.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+      el.scrollIntoView({ behavior: 'smooth', block: 'center' });
       return el;
     }
 
@@ -865,9 +1194,16 @@ Puis ajoute la section « ## Corrections », uniquement sur son dernier message 
     function showWrite(output) {
       const { subject, message, note } = JSON.parse(output);
       const card = bubble('writeChat', 'result-card bot', '');
+      if (subject) {
+        const badge = document.createElement('div');
+        badge.className = 'mail-badge';
+        badge.dir = 'auto';
+        badge.textContent = 'Objet : ' + subject;
+        card.appendChild(badge);
+      }
       const tools = document.createElement('div');
       tools.className = 'tools';
-      [subject && 'Objet : ' + subject, message, note].forEach(value => {
+      [message, note].forEach(value => {
         if (!value) return;
         const p = document.createElement('p');
         p.className = 'text';
@@ -1086,14 +1422,23 @@ Puis ajoute la section « ## Corrections », uniquement sur son dernier message 
       try { localStorage.setItem(key, JSON.stringify(list)); }
       catch { showError('Stockage plein.'); }
     };
+    let current = null;
 
     function show(output, query, resultMode) {
+      const bucket = tabBucket(resultMode);
+      const isKept = read('atelier_words').some(w => w.q === query);
+      const fullHidden = isFaTab(resultMode) || output.includes('## Nature grammaticale');
+      tabStates[bucket] = { query, output, mode: resultMode, fullHidden, kept: isKept };
+
+      if (tabBucket(mode) !== bucket) return;
+
       current = { q: query, mode: resultMode, out: output };
       render(output, query, resultMode);
       result.hidden = false;
       $('loadingBox').hidden = true;
-      $('fullBtn').hidden = resultMode === 'fa_syn' || output.includes('## Nature grammaticale');
-      $('keepBtn').textContent = read('atelier_words').some(w => w.q === query) ? 'Gardé' : 'Garder';
+      $('fullBtn').hidden = fullHidden;
+      $('keepBtn').textContent = isKept ? 'Gardé' : 'Garder';
+      $('focusBtn').hidden = false;
     }
 
     function renderHistory() {
@@ -1108,8 +1453,11 @@ Puis ajoute la section « ## Corrections », uniquement sur son dernier message 
       };
       $('history').replaceChildren(...read('atelier_history').map(h => chip(h.q.slice(0, 24), () => {
         if ($('submitBtn').disabled) return;
-        setMode(MODES[h.mode] ? h.mode : 'fr');
-        show(h.out, h.q, h.mode);
+        const targetMode = MODES[h.mode] ? h.mode : 'fr';
+        queryInput.value = h.q;
+        updateClearVisibility();
+        setMode(targetMode);
+        show(h.out, h.q, targetMode);
       })), chip('Carnet →', () => { renderNotes(); $('notesModal').hidden = false; }));
     }
 
@@ -1121,21 +1469,24 @@ Puis ajoute la section « ## Corrections », uniquement sur son dernier message 
     $('keepBtn').onclick = () => {
       if (!current) return;
       write('atelier_words', [{ id: Date.now(), ...current }, ...read('atelier_words').filter(w => w.q !== current.q)]);
+      tabStates[tabBucket(current.mode)].kept = true;
       $('keepBtn').textContent = 'Gardé';
+      closeMoreMenu();
     };
 
     $('fullBtn').onclick = async () => {
       const key = keyOrSettings();
       if (!key || !current || $('submitBtn').disabled) return;
       const { q, mode: m } = current;
+      closeMoreMenu();
       $('submitBtn').disabled = $('fullBtn').disabled = true;
-      setStatus('Analyse…');
+      $('resultLabel').textContent = 'Analyse en cours…';
       try {
         const output = await callWithRetry(key, PROMPTS.fr_mode2, q);
         show(output, q, m);
         remember({ q, mode: m, out: output });
-      } catch (error) { showError(error.message); }
-      finally { setStatus(''); $('submitBtn').disabled = $('fullBtn').disabled = false; }
+      } catch (error) { showError(error.message); $('resultLabel').textContent = MODES[m].label; }
+      finally { $('submitBtn').disabled = $('fullBtn').disabled = false; }
     };
 
     let deck = [], card = 0;
@@ -1221,6 +1572,11 @@ Puis ajoute la section « ## Corrections », uniquement sur son dernier message 
       });
     }
 
+    function setRecButton(button, sec) {
+      button.classList.add('rec');
+      button.innerHTML = `<span class="rec-dot"></span><span>${sec}s</span>`;
+    }
+
     async function toggleMic(button) {
       if (recorder) { recorder.stop(); return; }
       const key = keyOrSettings();
@@ -1231,14 +1587,18 @@ Puis ajoute la section « ## Corrections », uniquement sur son dernier message 
         const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
         const chunks = [];
         const rec = recorder = new MediaRecorder(stream);
+        const started = Date.now();
+        recTimer = setInterval(() => setRecButton(button, Math.floor((Date.now() - started) / 1000)), 500);
         const limit = setTimeout(() => rec.state === 'recording' && rec.stop(), 180000);
         rec.ondataavailable = e => chunks.push(e.data);
         rec.onstop = async () => {
           clearTimeout(limit);
+          clearInterval(recTimer);
+          recTimer = null;
           recorder = null;
           stream.getTracks().forEach(t => t.stop());
           button.classList.remove('rec');
-          button.textContent = 'Transcription…';
+          button.textContent = '…';
           button.disabled = true;
           try {
             const data = await toWavBase64(new Blob(chunks, { type: rec.mimeType }));
@@ -1262,9 +1622,10 @@ Puis ajoute la section « ## Corrections », uniquement sur son dernier message 
           }
         };
         rec.start();
-        button.classList.add('rec');
-        button.textContent = 'Arrêter';
+        setRecButton(button, 0);
       } catch {
+        clearInterval(recTimer);
+        recTimer = null;
         recorder = null;
         showError('Micro indisponible. Autorisez l’accès au micro.');
       }
@@ -1275,6 +1636,8 @@ Puis ajoute la section « ## Corrections », uniquement sur son dernier message 
       const b = e.target.closest('button');
       if (!b) return;
       if (recorder) recorder.stop();
+      setFocusMode(false);
+      closeMoreMenu();
       document.querySelectorAll('#nav button').forEach(x => x.classList.toggle('on', x === b));
       ['dict', 'write', 'talk'].forEach(v => $('view-' + v).hidden = v !== b.dataset.view);
       $('errorBox').hidden = true;
@@ -1283,6 +1646,7 @@ Puis ajoute la section « ## Corrections », uniquement sur son dernier message 
     setWriteMode('draft');
 
     updateApiDot();
+    updateClearVisibility();
     setMode(mode);
   </script>
 </body>
