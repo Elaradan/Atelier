@@ -463,7 +463,6 @@
     .modal-actions .primary { background: var(--text); color: var(--bg); border-color: var(--text); }
     .modal .link { background: none; border-color: transparent; color: var(--text-soft); }
 
-    /* Inspector / Settings row layout */
     .sheet-group {
       border: 1px solid var(--border);
       border-radius: 16px;
@@ -658,12 +657,34 @@
       padding-bottom: 6px;
       border-bottom: 1px solid var(--line);
     }
+    .chat-meta {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      min-width: 0;
+      flex: 1;
+    }
     .chat-title {
       font-size: 0.86rem;
       font-weight: 700;
       color: var(--text-soft);
       overflow: hidden;
       text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    .chat-tags {
+      display: flex;
+      gap: 4px;
+      flex-shrink: 0;
+    }
+    .chat-tag {
+      padding: 2px 7px;
+      background: var(--muted-soft);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      font-size: 0.68rem;
+      font-weight: 700;
+      color: var(--slate);
       white-space: nowrap;
     }
 
@@ -804,7 +825,10 @@
       </div>
       <div id="writeMore" hidden>
         <div class="chat-top">
-          <span class="chat-title" id="writeTitle" dir="auto"></span>
+          <div class="chat-meta">
+            <span class="chat-title" id="writeTitle" dir="auto"></span>
+            <div class="chat-tags" id="writeTags"></div>
+          </div>
           <button type="button" class="pill" id="writeNew">Retour</button>
         </div>
         <div class="chat" id="writeChat"></div>
@@ -1679,10 +1703,29 @@ Puis ajoute la section « ## Corrections », uniquement sur son dernier message 
     };
     const busy = () => $('writeGo').disabled || $('writeSend').disabled;
 
+    function renderThreadTags(opts = [], isZara = false) {
+      const box = $('writeTags');
+      box.replaceChildren();
+      const [tone, length, address, lang, format] = opts;
+      const tags = [];
+      if (format === 'email') tags.push('Email');
+      if (tone) tags.push(tone);
+      if (address) tags.push(address);
+      if (lang) tags.push(lang === 'anglais' ? 'EN' : 'FR');
+      if (isZara) tags.push('Zara');
+      tags.forEach(label => {
+        const tag = document.createElement('span');
+        tag.className = 'chat-tag';
+        tag.textContent = label;
+        box.appendChild(tag);
+      });
+    }
+
     function setZara(on) {
       zaraOn = on;
       renderOpts();
       updateOptsLabel();
+      if (thread) renderThreadTags(OPTS.map(id => $(id).value), zaraOn);
     }
     const detectZara = text => { if (/zara|زارا/i.test(text)) { setZara(true); } };
 
@@ -1711,7 +1754,10 @@ Puis ajoute la section « ## Corrections », uniquement sur son dernier message 
       $('writeSeg').hidden = open;
       $('writeMore').hidden = !open;
       $('threads').hidden = open;
-      if (open && thread) $('writeTitle').textContent = thread.name;
+      if (open && thread) {
+        $('writeTitle').textContent = thread.name;
+        renderThreadTags(thread.opts || OPTS.map(id => $(id).value), Boolean(thread.zara));
+      }
     }
 
     function openThread(t) {
@@ -1740,6 +1786,7 @@ Puis ajoute la section « ## Corrections », uniquement sur son dernier message 
         thread.zara = zaraOn;
         thread.opts = OPTS.map(id => $(id).value);
         thread.date = Date.now();
+        renderThreadTags(thread.opts, thread.zara);
         storeThreads([thread, ...loadThreads().filter(x => x.id !== thread.id)]);
       }
       return ok;
@@ -1750,6 +1797,7 @@ Puis ajoute la section « ## Corrections », uniquement sur son dernier message 
       thread = null;
       zaraOn = false;
       setOpts();
+      renderThreadTags([], false);
       $('writeChat').replaceChildren();
       ['person', 'received', 'intent', 'replyIn', 'writeNext'].forEach(id => $(id).value = '');
       showChat(false);
@@ -1823,6 +1871,7 @@ Puis ajoute la section « ## Corrections », uniquement sur son dernier message 
           select.value = val;
           renderOpts();
           updateOptsLabel();
+          if (thread) renderThreadTags(OPTS.map(k => $(k).value), zaraOn);
         };
         seg.appendChild(btn);
       });
@@ -1860,6 +1909,7 @@ Puis ajoute la section « ## Corrections », uniquement sur son dernier message 
         zaraOn = !zaraOn;
         renderOpts();
         updateOptsLabel();
+        if (thread) renderThreadTags(OPTS.map(id => $(id).value), zaraOn);
       };
       zRow.appendChild(sw);
       contextGroup.appendChild(zRow);
@@ -1876,11 +1926,27 @@ Puis ajoute la section « ## Corrections », uniquement sur son dernier message 
       zaraOn = false;
       setOpts();
       renderOpts();
+      if (thread) renderThreadTags([], false);
     };
 
     document.querySelectorAll('.opts-btn').forEach(b => b.onclick = () => { renderOpts(); $('optsModal').hidden = false; });
     ['optsModal', 'notesModal', 'cardModal'].forEach(id => $(id).onclick = e => {
       if (e.target === $(id) || e.target.closest('.close')) { $(id).hidden = true; updateOptsLabel(); }
+    });
+
+    document.addEventListener('keydown', e => {
+      if (e.key !== 'Escape') return;
+      const openModal = [...document.querySelectorAll('.modal-backdrop')].find(m => !m.hidden);
+      if (openModal) {
+        openModal.hidden = true;
+        updateOptsLabel();
+        return;
+      }
+      if (!$('moreMenu').hidden) {
+        closeMoreMenu();
+        return;
+      }
+      if (activeSpeechId) stopSpeech();
     });
 
     const loadNotes = () => { try { return JSON.parse(localStorage.getItem('atelier_notes')) || []; } catch { return []; } };
