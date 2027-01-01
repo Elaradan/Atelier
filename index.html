@@ -215,13 +215,6 @@
       text-overflow: ellipsis;
       white-space: nowrap;
     }
-    .result-label {
-      font-size: 0.72rem;
-      font-weight: 700;
-      letter-spacing: 0.04em;
-      color: var(--slate);
-      white-space: nowrap;
-    }
     .result-actions {
       display: flex;
       align-items: center;
@@ -299,6 +292,11 @@
       color: var(--text-soft);
       white-space: nowrap;
     }
+    .section-nav .nav-pill {
+      max-width: 150px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
     .nav-pill.active {
       background: var(--text);
       border-color: var(--text);
@@ -328,7 +326,7 @@
       margin-bottom: 10px;
       padding-bottom: 6px;
       border-bottom: 1px solid var(--line);
-      font-size: 0.78rem;
+      font-size: 0.76rem;
       font-weight: 700;
       text-transform: uppercase;
       letter-spacing: 0.08em;
@@ -384,6 +382,7 @@
     .summary section[data-summary="example"] > ul > li + li { display: none; }
 
     .loading { display: flex; flex-direction: column; gap: 10px; padding: 18px 4px; }
+    .loading-text { font-size: 0.8rem; color: var(--text-soft); }
     .skeleton { height: 13px; border-radius: 6px; background: linear-gradient(90deg, var(--surface) 25%, var(--shimmer) 50%, var(--surface) 75%); background-size: 200% 100%; animation: shimmer 1.4s infinite; }
     @keyframes shimmer { from { background-position: 200% 0; } to { background-position: -200% 0; } }
 
@@ -624,6 +623,7 @@
       </div>
 
       <div class="loading" id="loadingBox" hidden>
+        <div class="loading-text" id="loadingText" hidden></div>
         <div class="skeleton" style="width: 40%"></div>
         <div class="skeleton"></div>
         <div class="skeleton" style="width: 75%"></div>
@@ -637,7 +637,6 @@
           <div class="result-top">
             <div class="result-meta">
               <span class="result-query" id="resultQuery" dir="auto"></span>
-              <span class="result-label" id="resultLabel"></span>
             </div>
             <div class="result-actions">
               <button class="tool-btn" id="speakBtn" type="button">Audio</button>
@@ -764,7 +763,7 @@ Règles sur l'entrée
 - Entrée en persan : donnez l'équivalent français et analysez-le.
 
 Format
-- Markdown. Chaque section commence par un titre « ## » repris exactement de la liste ci-dessous, dans cet ordre.
+- Markdown. Chaque section commence par un titre « ## » COURT et exact (1 à 3 mots maximum, jamais de phrase ni d'explication dans le titre).
 - Les traductions sont toujours données en persan ET en anglais, chacune sur sa propre ligne.
 - Dans « ## Exemples », utilisez exactement ce format pour chaque exemple :
 - **Phrase en français.**
@@ -776,26 +775,26 @@ Format
       fr_mode1: `${FR_ROLE}
 
 Sections (vocabulaire, expressions, idiomes, phrases ou grammaire)
-## Sens : traduction et sens exact.
-## Registre : familier/oral, courant ou soutenu/écrit, avec le contexte d'usage.
-## Exemples : 1 à 2 phrases courtes et utiles.
-## Remarques : nuances, pièges grammaticaux ou faux-amis (2 phrases maximum).`,
+## Sens
+## Registre
+## Exemples
+## Remarques`,
 
       fr_mode2: `${FR_ROLE}
 
 Sections (analyse approfondie d'un mot ou d'un verbe)
-## Nature grammaticale
-## Prononciation : en API (IPA).
+## Nature
+## Prononciation
 ## Définitions
-## Traduction : par sens.
-## Exemples : un par sens principal.
+## Traduction
+## Exemples
 ## Expressions
-## Synonymes et antonymes : avec les nuances.
-## Famille de mots
-## Étymologie : signalez toute incertitude.
+## Synonymes & antonymes
+## Famille
+## Étymologie
 ## Registre
-## Notes : nuances sémantiques et variations.
-## Erreurs courantes : avec les formes irrégulières.`,
+## Notes
+## Erreurs`,
 
       fa_syn: `تو یک دستیار تخصصی واژگان پارسی سره هستی.
 
@@ -810,7 +809,7 @@ Sections (analyse approfondie d'un mot ou d'un verbe)
 - توضیح اضافه، مقدمه، نتیجه‌گیری یا پرسش ننویس.
 
 ساختار خروجی
-- Markdown. برای هر معنای واژه یک تیتر «## » با شرح بسیار کوتاه پارسی، و زیر آن فهرست معادل‌ها.`
+- Markdown. برای هر معنای واژه یک تیتر «## » کوتاه (حداکثر ۳ واژه بدون توضیح)، و زیر آن فهرست معادل‌ها.`
     };
 
     const MODES = {
@@ -821,11 +820,11 @@ Sections (analyse approfondie d'un mot ou d'un verbe)
     };
 
     const SUMMARY_SECTIONS = {
-      'Sens': 'meaning',
-      'Définitions': 'meaning',
-      'Traduction': 'meaning',
-      'Registre': 'register',
-      'Exemples': 'example'
+      'sens': 'meaning',
+      'définitions': 'meaning',
+      'traduction': 'meaning',
+      'registre': 'register',
+      'exemples': 'example'
     };
 
     const $ = id => document.getElementById(id);
@@ -903,6 +902,11 @@ Sections (analyse approfondie d'un mot ou d'un verbe)
       $('errorBox').hidden = false;
     }
 
+    function setLoadingText(text = '') {
+      $('loadingText').textContent = text;
+      $('loadingText').hidden = !text;
+    }
+
     function openSettings() {
       setProviderUI(getProvider());
       $('apiKeyInput').value = getGeminiKey();
@@ -927,6 +931,12 @@ Si, et seulement si, l'entrée est un verbe (ou une locution verbale), ajoutez t
 Indicatif (présent, passé composé, imparfait, plus-que-parfait, passé simple, passé antérieur, futur simple, futur antérieur) ; Subjonctif (présent, passé, imparfait, plus-que-parfait) ; Conditionnel (présent, passé) ; Impératif (présent, passé) ; Infinitif, Participe et Gérondif (présent et passé).
 Un titre « ### » par mode et un tableau par groupe de deux temps (personnes en lignes).`;
 
+    function shortHeading(raw) {
+      const base = String(raw || '').split(/[:–—-]/)[0].trim();
+      const words = base.split(/\s+/).filter(Boolean);
+      return words.slice(0, 3).join(' ') || 'Section';
+    }
+
     function updateClearVisibility() {
       $('clearBtn').hidden = !queryInput.value.trim();
     }
@@ -947,6 +957,7 @@ Un titre « ### » par mode et un tableau par groupe de deux temps (personnes en
       const state = tabStates[bucket];
       closeMoreMenu();
       $('loadingBox').hidden = true;
+      setLoadingText('');
       queryInput.value = state.draft;
       updateClearVisibility();
 
@@ -998,8 +1009,12 @@ Un titre « ### » par mode et un tableau par groupe de deux temps (personnes en
       [...template.content.children].forEach(node => {
         if (!section || node.tagName === 'H2') {
           section = resultCard.appendChild(document.createElement('section'));
-          const kind = SUMMARY_SECTIONS[node.textContent.trim()];
-          if (node.tagName === 'H2' && kind) section.dataset.summary = kind;
+          if (node.tagName === 'H2') {
+            const clean = shortHeading(node.textContent);
+            node.textContent = clean;
+            const kind = SUMMARY_SECTIONS[clean.toLowerCase()];
+            if (kind) section.dataset.summary = kind;
+          }
         }
         section.appendChild(node);
       });
@@ -1025,10 +1040,12 @@ Un titre « ### » par mode et un tableau par groupe de deux temps (personnes en
       const headings = [...resultCard.querySelectorAll('h2')];
       nav.hidden = headings.length === 0;
       headings.forEach(heading => {
+        const label = shortHeading(heading.textContent);
         const pill = document.createElement('button');
         pill.type = 'button';
         pill.className = 'nav-pill';
-        pill.textContent = heading.textContent;
+        pill.textContent = label;
+        pill.title = label;
         pill.addEventListener('click', () => {
           nav.querySelectorAll('.nav-pill').forEach(p => p.classList.toggle('active', p === pill));
           const section = heading.parentElement;
@@ -1057,7 +1074,6 @@ Un titre « ### » par mode et un tableau par groupe de deux temps (personnes en
       if (isFrench) addExampleAudio();
       buildNav();
 
-      $('resultLabel').textContent = MODES[resultMode].label;
       $('resultQuery').textContent = query;
       $('speakBtn').hidden = !isFrench || /[\u0600-\u06FF]/.test(query);
       $('summaryBtn').hidden = !isFrench;
@@ -1188,6 +1204,7 @@ Un titre « ### » par mode et un tableau par groupe de deux temps (personnes en
       closeMoreMenu();
       $('errorBox').hidden = true;
       result.hidden = true;
+      setLoadingText('');
       $('loadingBox').hidden = false;
       $('submitBtn').disabled = true;
 
@@ -1198,12 +1215,12 @@ Un titre « ### » par mode et un tableau par groupe de deux temps (personnes en
         output = output.replace(/^\W*VERBE\s*:.*$/m, '').trim();
         show(output, query, requestMode);
         if (verb) {
-          $('resultLabel').textContent = 'Conjugaison en cours…';
+          setLoadingText('Conjugaison en cours…');
+          $('loadingBox').hidden = false;
           try {
             output += '\n\n' + await callWithRetry(CONJ_SYSTEM, verb, { temperature: 0 }, { geminiModel: TRANSCRIBE_MODEL });
             show(output, query, requestMode);
           } catch (error) {
-            $('resultLabel').textContent = MODES[requestMode].label;
             showError('Conjugaison : ' + error.message);
           }
         }
@@ -1212,13 +1229,14 @@ Un titre « ### » par mode et un tableau par groupe de deux temps (personnes en
           query,
           output,
           mode: requestMode,
-          fullHidden: isFaTab(requestMode) || output.includes('## Nature grammaticale'),
+          fullHidden: isFaTab(requestMode) || output.includes('## Nature'),
           kept: read('atelier_words').some(w => w.q === query)
         };
         remember({ q: query, mode: requestMode, out: output });
       } catch (error) {
         showError(error.message);
       } finally {
+        setLoadingText('');
         $('loadingBox').hidden = true;
         $('submitBtn').disabled = false;
       }
@@ -1234,9 +1252,23 @@ Un titre « ### » par mode et un tableau par groupe de deux temps (personnes en
     });
     $('submitBtn').addEventListener('click', search);
     $('clearBtn').addEventListener('click', () => {
+      speechSynthesis.cancel();
+      const bucket = tabBucket(mode);
+      tabStates[bucket] = { draft: '', query: '', output: '', mode, fullHidden: true, kept: false };
       queryInput.value = '';
-      tabStates[tabBucket(mode)].draft = '';
       updateClearVisibility();
+      closeMoreMenu();
+      $('errorBox').hidden = true;
+      $('loadingBox').hidden = true;
+      setLoadingText('');
+      result.hidden = true;
+      resultCard.replaceChildren();
+      $('sectionNav').replaceChildren();
+      $('focusBtn').hidden = true;
+      setFocusMode(false);
+      lastQuery = '';
+      lastOutput = '';
+      current = null;
       queryInput.focus();
     });
 
@@ -1640,7 +1672,7 @@ Puis ajoute la section « ## Corrections », uniquement sur son dernier message 
     function show(output, query, resultMode) {
       const bucket = tabBucket(resultMode);
       const isKept = read('atelier_words').some(w => w.q === query);
-      const fullHidden = isFaTab(resultMode) || output.includes('## Nature grammaticale');
+      const fullHidden = isFaTab(resultMode) || output.includes('## Nature');
       tabStates[bucket] = { draft: query, query, output, mode: resultMode, fullHidden, kept: isKept };
 
       if (tabBucket(mode) !== bucket) return;
@@ -1649,6 +1681,7 @@ Puis ajoute la section « ## Corrections », uniquement sur son dernier message 
       render(output, query, resultMode);
       result.hidden = false;
       $('loadingBox').hidden = true;
+      setLoadingText('');
       $('fullBtn').hidden = fullHidden;
       $('keepBtn').textContent = isKept ? 'Gardé' : 'Garder';
       $('focusBtn').hidden = false;
@@ -1691,13 +1724,14 @@ Puis ajoute la section « ## Corrections », uniquement sur son dernier message 
       const { q, mode: m } = current;
       closeMoreMenu();
       $('submitBtn').disabled = $('fullBtn').disabled = true;
-      $('resultLabel').textContent = 'Analyse en cours…';
+      setLoadingText('Analyse en cours…');
+      $('loadingBox').hidden = false;
       try {
         const output = await callWithRetry(PROMPTS.fr_mode2, q);
         show(output, q, m);
         remember({ q, mode: m, out: output });
-      } catch (error) { showError(error.message); $('resultLabel').textContent = MODES[m].label; }
-      finally { $('submitBtn').disabled = $('fullBtn').disabled = false; }
+      } catch (error) { showError(error.message); }
+      finally { setLoadingText(''); $('loadingBox').hidden = true; $('submitBtn').disabled = $('fullBtn').disabled = false; }
     };
 
     let deck = [], card = 0;
