@@ -35,7 +35,7 @@
       --slate: #43535D;
       --shadow: rgba(22, 22, 22, 0.08);
       --backdrop: rgba(18, 18, 18, 0.44);
-      --glass: rgba(216, 210, 199, 0.78);
+      --glass: rgba(216, 210, 199, 0.88);
       --error-bg: #E5C7C2;
       --error-border: #B67D74;
       --error-text: #591C16;
@@ -58,7 +58,7 @@
         --slate: #899FAE;
         --shadow: rgba(0, 0, 0, 0.42);
         --backdrop: rgba(0, 0, 0, 0.68);
-        --glass: rgba(20, 20, 20, 0.78);
+        --glass: rgba(20, 20, 20, 0.88);
         --error-bg: #3A2220;
         --error-border: #7A3E38;
         --error-text: #F2C4BE;
@@ -74,7 +74,7 @@
       font-family: 'Inter', 'Vazirmatn', -apple-system, sans-serif;
       line-height: 1.62;
       font-variant-numeric: tabular-nums;
-      padding: env(safe-area-inset-top) 0 calc(96px + env(safe-area-inset-bottom));
+      padding: env(safe-area-inset-top) 0 calc(76px + env(safe-area-inset-bottom));
       -webkit-font-smoothing: antialiased;
     }
 
@@ -95,16 +95,16 @@
       place-items: center;
       width: 38px;
       height: 38px;
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 50%;
+      background: none;
+      border: 0;
+      border-radius: 12px;
       font-size: 0.78rem;
       font-weight: 700;
     }
-    .icon-btn:hover { background: var(--surface-hover); }
-    .icon-btn.active { background: var(--text); color: var(--bg); border-color: var(--text); }
+    .icon-btn:hover { background: var(--muted-soft); }
+    .icon-btn.active { background: var(--text); color: var(--bg); }
 
-    .api-dot { position: absolute; top: 5px; right: 5px; width: 7px; height: 7px; border-radius: 50%; background: var(--text-soft); opacity: 0.45; }
+    .api-dot { position: absolute; top: 6px; right: 6px; width: 7px; height: 7px; border-radius: 50%; background: var(--text-soft); opacity: 0.45; }
     .api-dot.ready { background: var(--text); opacity: 1; }
 
     .tabs {
@@ -125,8 +125,8 @@
       background: none;
       border: none;
       border-radius: 11px;
-      font-size: 0.84rem;
-      font-weight: 600;
+      font-size: 0.88rem;
+      font-weight: 700;
       color: var(--text-soft);
       white-space: nowrap;
       overflow: hidden;
@@ -138,14 +138,14 @@
       box-shadow: 0 2px 10px var(--shadow);
     }
 
-    .mode-hint { display: flex; justify-content: space-between; align-items: center; min-height: 18px; margin-bottom: 10px; padding: 0 4px; font-size: 0.78rem; color: var(--text-soft); }
+    .mode-hint { display: flex; justify-content: space-between; align-items: center; min-height: 14px; margin-bottom: 8px; padding: 0 4px; font-size: 0.78rem; color: var(--text-soft); }
 
     .input-group { position: relative; margin-bottom: 14px; }
 
     textarea {
       width: 100%;
-      min-height: 106px;
-      padding: 18px 18px 56px;
+      min-height: 104px;
+      padding: 16px 18px 50px;
       background: var(--surface);
       border: 1px solid var(--border);
       border-radius: 18px;
@@ -157,9 +157,9 @@
     textarea:focus { background: var(--surface-elevated); border-color: var(--text); }
     textarea::placeholder { color: var(--text-soft); opacity: 0.85; }
 
-    .input-actions { position: absolute; bottom: 12px; left: 14px; right: 14px; display: flex; justify-content: space-between; align-items: center; }
-    .clear-btn { padding: 6px 10px; background: none; border: none; color: var(--text-soft); font-size: 0.82rem; font-weight: 500; }
-    .submit-btn { padding: 7px 16px; background: var(--text); color: var(--bg); border: none; border-radius: 999px; font-size: 0.82rem; font-weight: 600; }
+    .input-actions { position: absolute; bottom: 10px; left: 12px; right: 12px; display: flex; justify-content: space-between; align-items: center; }
+    .clear-btn { padding: 4px 8px; background: none; border: none; color: var(--text-soft); font-size: 0.8rem; font-weight: 500; }
+    .submit-btn { padding: 5px 13px; background: var(--text); color: var(--bg); border: none; border-radius: 999px; font-size: 0.78rem; font-weight: 600; line-height: 1.2; margin-inline-start: auto; }
     .submit-btn:disabled { opacity: 0.35; }
 
     .chips {
@@ -189,8 +189,8 @@
     .result-header {
       display: flex;
       flex-direction: column;
-      gap: 10px;
-      padding-bottom: 12px;
+      gap: 8px;
+      padding-bottom: 10px;
       border-bottom: 1px solid var(--border);
     }
     .result-top {
@@ -198,49 +198,49 @@
       justify-content: space-between;
       align-items: center;
       gap: 10px;
-      min-width: 0;
+      flex-wrap: wrap;
     }
     .result-meta {
       display: flex;
       align-items: baseline;
       gap: 8px;
       min-width: 0;
-      flex: 1;
-    }
-    .result-label {
-      font-size: 0.68rem;
-      font-weight: 700;
-      text-transform: uppercase;
-      letter-spacing: 0.09em;
-      color: var(--slate);
-      white-space: nowrap;
-      flex-shrink: 0;
+      flex: 1 1 180px;
     }
     .result-query {
-      font-size: 1.12rem;
+      font-size: 1.16rem;
       font-weight: 700;
       letter-spacing: -0.02em;
       overflow: hidden;
       text-overflow: ellipsis;
       white-space: nowrap;
     }
+    .result-label {
+      font-size: 0.72rem;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      color: var(--slate);
+      white-space: nowrap;
+    }
     .result-actions {
       display: flex;
       align-items: center;
-      gap: 6px;
+      gap: 4px;
       flex-shrink: 0;
     }
 
     .tool-btn {
-      padding: 6px 11px;
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 999px;
-      font-size: 0.76rem;
+      padding: 5px 10px;
+      background: none;
+      border: 0;
+      border-radius: 8px;
+      font-size: 0.78rem;
       font-weight: 600;
+      color: var(--text-soft);
       white-space: nowrap;
     }
-    .tool-btn.active { background: var(--muted-soft); border-color: var(--slate); color: var(--text); }
+    .tool-btn:hover { background: var(--muted-soft); color: var(--text); }
+    .tool-btn.active { background: var(--muted-soft); color: var(--text); }
 
     .more-wrap { position: relative; }
     .more-menu {
@@ -278,17 +278,13 @@
       z-index: 20;
       display: flex;
       gap: 6px;
-      padding: 6px 8px;
-      margin: 0 -4px;
+      padding: 6px 4px;
       background: var(--glass);
       backdrop-filter: blur(14px);
       -webkit-backdrop-filter: blur(14px);
-      border: 1px solid var(--border);
-      border-radius: 999px;
+      border-bottom: 1px solid var(--line);
       overflow-x: auto;
       scrollbar-width: none;
-      -webkit-mask-image: linear-gradient(90deg, transparent 0, #000 18px, #000 calc(100% - 18px), transparent 100%);
-      mask-image: linear-gradient(90deg, transparent 0, #000 18px, #000 calc(100% - 18px), transparent 100%);
     }
     .section-nav::-webkit-scrollbar { display: none; }
 
@@ -310,12 +306,11 @@
     }
 
     .result-card {
-      padding: 24px 22px;
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 20px;
-      font-size: 0.97rem;
-      line-height: 1.76;
+      padding: 14px 4px 20px;
+      background: none;
+      border: 0;
+      font-size: 0.98rem;
+      line-height: 1.78;
       overflow-x: auto;
     }
     .result-card section {
@@ -326,9 +321,8 @@
     .result-card.spotlight section:not(.flash) { opacity: 0.42; }
     .result-card section.flash {
       background: var(--muted-soft);
-      box-shadow: 0 0 0 1px var(--border);
     }
-    .result-card section + section { margin-top: 26px; }
+    .result-card section + section { margin-top: 24px; }
 
     .result-card h2 {
       margin-bottom: 10px;
@@ -362,23 +356,22 @@
       border-collapse: collapse;
       font-size: 0.85rem;
       overflow-x: auto;
-      background: var(--surface-elevated);
-      border-radius: 12px;
-      border: 1px solid var(--line);
+      border-top: 1px solid var(--line);
+      border-bottom: 1px solid var(--line);
     }
     .result-card th, .result-card td { padding: 8px 11px; border-bottom: 1px solid var(--line); text-align: start; white-space: nowrap; }
     .result-card th {
       position: sticky;
       top: 0;
-      background: var(--surface);
+      background: var(--bg);
       font-weight: 700;
       color: var(--slate);
     }
 
     .say-btn {
       margin-inline-start: 8px;
-      padding: 1px 9px;
-      background: var(--bg);
+      padding: 1px 8px;
+      background: none;
       border: 1px solid var(--border);
       border-radius: 999px;
       font-size: 0.7rem;
@@ -390,11 +383,11 @@
     .summary section:not([data-summary]),
     .summary section[data-summary="example"] > ul > li + li { display: none; }
 
-    .loading { display: flex; flex-direction: column; gap: 10px; padding: 22px; background: var(--surface); border: 1px solid var(--border); border-radius: 20px; }
+    .loading { display: flex; flex-direction: column; gap: 10px; padding: 18px 4px; }
     .skeleton { height: 13px; border-radius: 6px; background: linear-gradient(90deg, var(--surface) 25%, var(--shimmer) 50%, var(--surface) 75%); background-size: 200% 100%; animation: shimmer 1.4s infinite; }
     @keyframes shimmer { from { background-position: 200% 0; } to { background-position: -200% 0; } }
 
-    .error-box { margin-bottom: 14px; padding: 13px 16px; background: var(--error-bg); color: var(--error-text); border: 1px solid var(--error-border); border-radius: 14px; font-size: 0.88rem; }
+    .error-box { margin-bottom: 14px; padding: 12px 14px; background: var(--error-bg); color: var(--error-text); border: 1px solid var(--error-border); border-radius: 12px; font-size: 0.88rem; }
 
     .modal-backdrop {
       position: fixed;
@@ -451,34 +444,30 @@
 
     .nav {
       position: fixed;
-      left: 12px;
-      right: 12px;
-      bottom: calc(10px + env(safe-area-inset-bottom));
+      left: 0;
+      right: 0;
+      bottom: 0;
       z-index: 50;
       display: grid;
       grid-template-columns: repeat(3, 1fr);
       gap: 4px;
-      padding: 5px;
+      padding: 6px 12px calc(6px + env(safe-area-inset-bottom));
       background: var(--glass);
       backdrop-filter: blur(18px);
       -webkit-backdrop-filter: blur(18px);
-      border: 1px solid var(--border);
-      border-radius: 20px;
-      box-shadow: 0 12px 30px var(--shadow);
+      border-top: 1px solid var(--border);
       transition: transform 220ms var(--ease), opacity 220ms var(--ease);
     }
-    body.focus-mode .nav { transform: translateY(140%); opacity: 0; pointer-events: none; }
+    body.focus-mode .nav { transform: translateY(100%); opacity: 0; pointer-events: none; }
     body.focus-mode .input-group,
     body.focus-mode .tabs,
     body.focus-mode #history,
     body.focus-mode .mode-hint { display: none; }
 
-    .nav button, .seg button { padding: 10px; background: none; border: none; border-radius: 14px; font-weight: 600; font-size: 0.84rem; color: var(--text-soft); }
+    .nav button, .seg button { padding: 10px; background: none; border: none; border-radius: 12px; font-weight: 600; font-size: 0.84rem; color: var(--text-soft); }
     .nav .on, .seg .on { background: var(--bg); color: var(--text); box-shadow: 0 2px 8px var(--shadow); }
     .seg { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; padding: 4px; margin-bottom: 12px; background: var(--surface); border: 1px solid var(--border); border-radius: 15px; }
     .view textarea { min-height: 82px; padding: 14px 16px; margin-bottom: 10px; font-size: 1rem; }
-    .opts { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 10px; }
-    select { width: 100%; padding: 9px 12px; background: var(--surface); color: var(--text); border: 1px solid var(--border); border-radius: 12px; font: inherit; font-size: 16px; }
     .row { display: flex; gap: 8px; justify-content: flex-end; align-items: center; margin-bottom: 16px; }
     .row .start { margin-inline-end: auto; padding-inline: 0; }
     .pill { padding: 8px 15px; background: var(--surface); border: 1px solid var(--border); border-radius: 999px; font-weight: 600; font-size: 0.83rem; white-space: nowrap; }
@@ -506,30 +495,28 @@
     .me {
       align-self: flex-end;
       max-width: 84%;
-      padding: 11px 15px;
+      padding: 10px 14px;
       background: var(--surface-elevated);
       border: 1px solid var(--border);
-      border-radius: 18px 18px 4px 18px;
+      border-radius: 16px 16px 4px 16px;
       white-space: pre-wrap;
-      animation: fadeUp 180ms var(--ease);
     }
-    .bot { align-self: stretch; white-space: normal; animation: fadeUp 200ms var(--ease); }
+    .bot { align-self: stretch; white-space: normal; }
     .bot .mail-badge {
       display: inline-block;
       margin-bottom: 8px;
       padding: 3px 10px;
       background: var(--muted-soft);
-      border: 1px solid var(--border);
       border-radius: 999px;
       font-size: 0.76rem;
       font-weight: 700;
       color: var(--slate);
     }
     .bot .text { white-space: pre-wrap; margin-bottom: 8px; }
-    .bot .tools { display: flex; gap: 8px; margin-top: 10px; flex-wrap: wrap; }
+    .bot .tools { display: flex; gap: 8px; margin-top: 8px; flex-wrap: wrap; }
 
-    .thread { display: flex; align-items: center; gap: 8px; margin-bottom: 8px; padding: 2px 4px; background: var(--surface); border: 1px solid var(--border); border-radius: 14px; }
-    .thread button { background: none; border: none; padding: 8px 12px; font-size: 0.8rem; }
+    .thread { display: flex; align-items: center; gap: 8px; margin-bottom: 8px; padding: 2px 4px; border-bottom: 1px solid var(--line); }
+    .thread button { background: none; border: none; padding: 8px 10px; font-size: 0.8rem; }
     .thread .open { flex: 1; min-width: 0; text-align: start; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; color: var(--text-soft); }
     .thread .open strong { color: var(--text); margin-inline-end: 8px; }
 
@@ -553,7 +540,7 @@
           <span class="api-dot" id="apiDot"></span>
           <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
             <circle cx="12" cy="12" r="3"/>
-            <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/>
+            <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l-.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/>
           </svg>
         </button>
       </div>
@@ -590,8 +577,8 @@
         <div class="result-header">
           <div class="result-top">
             <div class="result-meta">
-              <span class="result-label" id="resultLabel"></span>
               <span class="result-query" id="resultQuery" dir="auto"></span>
+              <span class="result-label" id="resultLabel"></span>
             </div>
             <div class="result-actions">
               <button class="tool-btn" id="speakBtn" type="button">Audio</button>
@@ -774,8 +761,8 @@ Sections (analyse approfondie d'un mot ou d'un verbe)
 
     let mode = 'fr';
     const tabStates = {
-      fr: { query: '', output: '', mode: 'fr', fullHidden: true, kept: false },
-      fa_syn: { query: '', output: '', mode: 'fa_syn', fullHidden: true, kept: false }
+      fr: { draft: '', query: '', output: '', mode: 'fr', fullHidden: true, kept: false },
+      fa_syn: { draft: '', query: '', output: '', mode: 'fa_syn', fullHidden: true, kept: false }
     };
     let lastQuery = '';
     let lastOutput = '';
@@ -835,6 +822,8 @@ Un titre « ### » par mode et un tableau par groupe de deux temps (personnes en
       const state = tabStates[bucket];
       closeMoreMenu();
       $('loadingBox').hidden = true;
+      queryInput.value = state.draft;
+      updateClearVisibility();
 
       if (!state.output) {
         result.hidden = true;
@@ -854,6 +843,7 @@ Un titre « ### » par mode et un tableau par groupe de deux temps (personnes en
     }
 
     function setMode(next) {
+      tabStates[tabBucket(mode)].draft = queryInput.value;
       mode = next;
       const activeBucket = tabBucket(next);
       tabs.forEach(tab => tab.classList.toggle('active', tab.dataset.mode === activeBucket));
@@ -996,6 +986,7 @@ Un titre « ### » par mode et un tableau par groupe de deux temps (personnes en
         return;
       }
 
+      tabStates[bucket].draft = query;
       closeMoreMenu();
       $('errorBox').hidden = true;
       result.hidden = true;
@@ -1020,6 +1011,7 @@ Un titre « ### » par mode et un tableau par groupe de deux temps (personnes en
           }
         }
         tabStates[bucket] = {
+          draft: query,
           query,
           output,
           mode: requestMode,
@@ -1036,13 +1028,17 @@ Un titre « ### » par mode et un tableau par groupe de deux temps (personnes en
     }
 
     tabs.forEach(tab => tab.addEventListener('click', () => setMode(tab.dataset.mode)));
-    queryInput.addEventListener('input', updateClearVisibility);
+    queryInput.addEventListener('input', () => {
+      tabStates[tabBucket(mode)].draft = queryInput.value;
+      updateClearVisibility();
+    });
     queryInput.addEventListener('keydown', event => {
       if ((event.metaKey || event.ctrlKey) && event.key === 'Enter') search();
     });
     $('submitBtn').addEventListener('click', search);
     $('clearBtn').addEventListener('click', () => {
       queryInput.value = '';
+      tabStates[tabBucket(mode)].draft = '';
       updateClearVisibility();
       queryInput.focus();
     });
@@ -1096,7 +1092,6 @@ Un titre « ### » par mode et un tableau par groupe de deux temps (personnes en
       $('errorBox').hidden = true;
     });
 
-    // ---------- Écrire & Parler ----------
     const WRITE_SYSTEM = `You are a native-level communication assistant for French and English emails, texts, chats and professional correspondence. The user is a man: use masculine forms in French for anything referring to him. His name is Ramin.
 
 Input: an optional received message, a note (usually in Persian) with what he wants to say, and options (tone, length, tu/vous, language). "auto" means you decide.
@@ -1326,7 +1321,6 @@ Puis ajoute la section « ## Corrections », uniquement sur son dernier message 
     };
     $('writeNew').onclick = resetWrite;
 
-    // ---------- Options, carnet, sauvegarde ----------
     const OPTS = ['tone', 'length', 'address', 'lang'];
 
     function updateOptsLabel() {
@@ -1416,7 +1410,6 @@ Puis ajoute la section « ## Corrections », uniquement sur son dernier message 
       $('restoreFile').value = '';
     };
 
-    // ---------- Historique, mots gardés, révision ----------
     const read = key => { try { return JSON.parse(localStorage.getItem(key)) || []; } catch { return []; } };
     const write = (key, list) => {
       try { localStorage.setItem(key, JSON.stringify(list)); }
@@ -1428,7 +1421,7 @@ Puis ajoute la section « ## Corrections », uniquement sur son dernier message 
       const bucket = tabBucket(resultMode);
       const isKept = read('atelier_words').some(w => w.q === query);
       const fullHidden = isFaTab(resultMode) || output.includes('## Nature grammaticale');
-      tabStates[bucket] = { query, output, mode: resultMode, fullHidden, kept: isKept };
+      tabStates[bucket] = { draft: query, query, output, mode: resultMode, fullHidden, kept: isKept };
 
       if (tabBucket(mode) !== bucket) return;
 
@@ -1454,8 +1447,7 @@ Puis ajoute la section « ## Corrections », uniquement sur son dernier message 
       $('history').replaceChildren(...read('atelier_history').map(h => chip(h.q.slice(0, 24), () => {
         if ($('submitBtn').disabled) return;
         const targetMode = MODES[h.mode] ? h.mode : 'fr';
-        queryInput.value = h.q;
-        updateClearVisibility();
+        tabStates[tabBucket(targetMode)].draft = h.q;
         setMode(targetMode);
         show(h.out, h.q, targetMode);
       })), chip('Carnet →', () => { renderNotes(); $('notesModal').hidden = false; }));
