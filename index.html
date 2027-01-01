@@ -541,7 +541,7 @@
           <span class="api-dot" id="apiDot"></span>
           <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
             <circle cx="12" cy="12" r="3"/>
-            <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l-.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l-.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/>
+            <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l-.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l-.06-.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/>
           </svg>
         </button>
       </div>
@@ -667,21 +667,18 @@
   <div class="modal-backdrop" id="settingsModal" hidden>
     <div class="modal">
       <h2>Paramètres API</h2>
-      <p>Clés stockées uniquement dans ce navigateur. Choisissez le fournisseur actif.</p>
-      <div class="seg" id="providerSeg">
-        <button type="button" data-provider="auto" style="grid-column:1/-1">Auto</button>
+      <p>Clés stockées uniquement dans ce navigateur. En mode Auto, Gemini est prioritaire et Groq / OpenRouter servent de secours en cas de limite.</p>
+      <div class="seg" id="providerSeg" style="grid-template-columns:repeat(2,1fr)">
+        <button type="button" data-provider="auto" style="grid-column:1/-1">Auto (Gemini → secours)</button>
         <button type="button" class="on" data-provider="gemini">Gemini</button>
-        <button type="button" data-provider="openai">OpenAI</button>
         <button type="button" data-provider="groq">Groq</button>
-        <button type="button" data-provider="openrouter">OpenRouter</button>
+        <button type="button" data-provider="openrouter" style="grid-column:1/-1">OpenRouter</button>
       </div>
       <label for="apiKeyInput">Clé Gemini API</label>
       <input type="password" id="apiKeyInput" placeholder="AIzaSy...">
-      <label for="openaiKeyInput">Clé OpenAI API</label>
-      <input type="password" id="openaiKeyInput" placeholder="sk-...">
-      <label for="groqKeyInput">Clé Groq API</label>
+      <label for="groqKeyInput">Clé Groq API (secours)</label>
       <input type="password" id="groqKeyInput" placeholder="gsk_...">
-      <label for="openrouterKeyInput">Clé OpenRouter API</label>
+      <label for="openrouterKeyInput">Clé OpenRouter API (secours)</label>
       <input type="password" id="openrouterKeyInput" placeholder="sk-or-...">
       <label for="glossary">Glossaire Zara</label>
       <textarea id="glossary" dir="auto" placeholder="Termes Zara en plus (un par ligne : terme : sens)"></textarea>
@@ -697,8 +694,6 @@
   <script>
     const MODEL = 'gemini-3.5-flash-lite';
     const TRANSCRIBE_MODEL = 'gemini-3.5-flash';
-    const OPENAI_MODEL = 'gpt-4o-mini';
-    const OPENAI_TRANSCRIBE_MODEL = 'gpt-4o-mini-transcribe';
 
     const FR_ROLE = `Vous êtes un assistant linguistique et un dictionnaire complet du français. Vos explications sont claires, précises, concises et optimisées pour la révision (flashcards). Aucune introduction ni salutation.
 
@@ -786,28 +781,48 @@ Sections (analyse approfondie d'un mot ou d'un verbe)
     let lastOutput = '';
     let focusMode = false;
 
-    const LABELS = { gemini: 'Gemini', openai: 'OpenAI', groq: 'Groq', openrouter: 'OpenRouter', auto: 'API' };
-    const AUTO_ORDER = ['gemini', 'groq', 'openrouter', 'openai'];
+    const LABELS = { gemini: 'Gemini', groq: 'Groq', openrouter: 'OpenRouter', auto: 'Auto' };
+    const FALLBACK_ORDER = ['groq', 'openrouter'];
     const getProvider = () => { const p = localStorage.getItem('atelier_provider'); return LABELS[p] ? p : 'gemini'; };
     const getGeminiKey = () => localStorage.getItem('dictionary_api_key') || localStorage.getItem('lexicon_api_key') || '';
-    const getOpenAIKey = () => localStorage.getItem('openai_api_key') || '';
-    const getKey = p => p === 'gemini' ? getGeminiKey() : p === 'openai' ? getOpenAIKey() : localStorage.getItem(p + '_api_key') || '';
-    const getActiveKey = (provider = getProvider()) => (provider === 'auto' ? AUTO_ORDER.map(getKey).find(Boolean) || '' : getKey(provider));
+    const getKey = p => p === 'gemini' ? getGeminiKey() : localStorage.getItem(p + '_api_key') || '';
+    const getActiveKey = (provider = getProvider()) => (provider === 'auto' ? (getGeminiKey() || FALLBACK_ORDER.map(getKey).find(Boolean) || '') : getKey(provider));
 
+    const isQuotaOrServerError = err => err?.status === 429 || err?.status === 402 || err?.status >= 500 || /quota|rate limit|resource_exhausted|too many requests/i.test(err?.message || '');
     const coolUntil = {};
-    async function autoRun(order, run) {
-      let list = order.filter(getKey);
-      const ready = list.filter(p => !(coolUntil[p] > Date.now()));
-      if (ready.length) list = ready;
-      let last = new Error('Clé API manquante.');
-      for (const p of list) {
-        try { return await run(p); }
-        catch (error) {
-          last = error;
-          if (error.status === 429 || error.status >= 500) coolUntil[p] = Date.now() + 60000;
+
+    async function autoRun(run) {
+      const geminiKey = getGeminiKey();
+      let geminiError = null;
+
+      if (geminiKey && !(coolUntil.gemini > Date.now())) {
+        try {
+          return await run('gemini');
+        } catch (error) {
+          geminiError = error;
+          if (!isQuotaOrServerError(error)) throw error;
+          coolUntil.gemini = Date.now() + 60000;
         }
       }
-      throw last;
+
+      const fallbacks = FALLBACK_ORDER.filter(getKey);
+      const ready = fallbacks.filter(p => !(coolUntil[p] > Date.now()));
+      const list = ready.length ? ready : fallbacks;
+
+      if (!list.length) {
+        throw geminiError || new Error('Clé Gemini manquante.');
+      }
+
+      let last = geminiError;
+      for (const p of list) {
+        try {
+          return await run(p);
+        } catch (error) {
+          last = error;
+          if (isQuotaOrServerError(error)) coolUntil[p] = Date.now() + 60000;
+        }
+      }
+      throw last || new Error('Tous les fournisseurs de secours ont échoué.');
     }
 
     function setProviderUI(provider) {
@@ -829,7 +844,6 @@ Sections (analyse approfondie d'un mot ou d'un verbe)
     function openSettings() {
       setProviderUI(getProvider());
       $('apiKeyInput').value = getGeminiKey();
-      $('openaiKeyInput').value = getOpenAIKey();
       $('groqKeyInput').value = getKey('groq');
       $('openrouterKeyInput').value = getKey('openrouter');
       $('glossary').value = localStorage.getItem('atelier_glossary') || '';
@@ -1018,7 +1032,7 @@ Un titre « ### » par mode et un tableau par groupe de deux temps (personnes en
       }
     }
 
-    function toOpenAIMessages(systemText, userText) {
+    function toCompatMessages(systemText, userText) {
       const messages = [{ role: 'system', content: systemText }];
       if (Array.isArray(userText)) {
         userText.forEach(turn => {
@@ -1035,13 +1049,13 @@ Un titre « ### » par mode et un tableau par groupe de deux temps (personnes en
       return messages;
     }
 
-    async function callOpenAI(apiKey, systemText, userText, config = {}, model = OPENAI_MODEL, timeoutMs = 25000, url = 'https://api.openai.com/v1/chat/completions') {
+    async function callCompat(apiKey, systemText, userText, config = {}, model, timeoutMs = 25000, url) {
       const controller = new AbortController();
       const timer = setTimeout(() => controller.abort(), timeoutMs);
       try {
         const body = {
           model,
-          messages: toOpenAIMessages(systemText, userText),
+          messages: toCompatMessages(systemText, userText),
           temperature: config.temperature ?? 0.2
         };
         if (config.responseMimeType === 'application/json') {
@@ -1058,7 +1072,7 @@ Un titre « ### » par mode et un tableau par groupe de deux temps (personnes en
         });
         const data = await response.json();
         if (!response.ok) {
-          const error = new Error(data.error?.message || 'Erreur OpenAI');
+          const error = new Error(data.error?.message || 'Erreur API');
           error.status = response.status;
           throw error;
         }
@@ -1074,16 +1088,15 @@ Un titre « ### » par mode et un tableau par groupe de deux temps (personnes en
       const key = getKey(provider);
       if (!key) throw new Error(`Clé ${LABELS[provider]} manquante.`);
       const timeout = opts.timeoutMs || 25000;
-      if (provider === 'openai') return callOpenAI(key, systemText, userText, config, opts.openaiModel || OPENAI_MODEL, timeout);
-      if (provider === 'groq') return callOpenAI(key, systemText, userText, config, 'openai/gpt-oss-120b', timeout, 'https://api.groq.com/openai/v1/chat/completions');
-      if (provider === 'openrouter') return callOpenAI(key, systemText, userText, config, 'openrouter/free', timeout, 'https://openrouter.ai/api/v1/chat/completions');
+      if (provider === 'groq') return callCompat(key, systemText, userText, config, 'openai/gpt-oss-120b', timeout, 'https://api.groq.com/openai/v1/chat/completions');
+      if (provider === 'openrouter') return callCompat(key, systemText, userText, config, 'openrouter/free', timeout, 'https://openrouter.ai/api/v1/chat/completions');
       return callGemini(key, systemText, userText, config, opts.geminiModel || MODEL, timeout);
     }
 
     function callProvider(systemText, userText, config = {}, opts = {}) {
       const provider = getProvider();
       if (provider !== 'auto') return callOne(provider, systemText, userText, config, opts);
-      return autoRun(AUTO_ORDER, p => callOne(p, systemText, userText, config, opts));
+      return autoRun(p => callOne(p, systemText, userText, config, opts));
     }
 
     async function callWithRetry(systemText, userText, config = {}, opts = {}) {
@@ -1215,7 +1228,6 @@ Un titre « ### » par mode et un tableau par groupe de deux temps (personnes en
       const selected = document.querySelector('#providerSeg button.on')?.dataset.provider || 'gemini';
       localStorage.setItem('atelier_provider', selected);
       localStorage.setItem('dictionary_api_key', $('apiKeyInput').value.trim());
-      localStorage.setItem('openai_api_key', $('openaiKeyInput').value.trim());
       localStorage.setItem('groq_api_key', $('groqKeyInput').value.trim());
       localStorage.setItem('openrouter_api_key', $('openrouterKeyInput').value.trim());
       localStorage.setItem('atelier_glossary', $('glossary').value.trim());
@@ -1702,15 +1714,15 @@ Puis ajoute la section « ## Corrections », uniquement sur son dernier message 
       });
     }
 
-    async function transcribeOpenAI(key, wavBlob, french, model = OPENAI_TRANSCRIBE_MODEL, url = 'https://api.openai.com/v1/audio/transcriptions') {
+    async function transcribeGroq(key, wavBlob, french) {
       const form = new FormData();
       form.append('file', wavBlob, 'audio.wav');
-      form.append('model', model);
+      form.append('model', 'whisper-large-v3');
       form.append('language', french ? 'fr' : 'fa');
       form.append('prompt', french
         ? 'Français parlé par un persanophone. Transcrire mot pour mot.'
         : 'فارسی؛ واژه‌های Zara، réserve plié، suspendu، SINT را لاتین بنویس.');
-      const res = await fetch(url, {
+      const res = await fetch('https://api.groq.com/openai/v1/audio/transcriptions', {
         method: 'POST',
         headers: { 'Authorization': `Bearer ${key}` },
         body: form
@@ -1752,22 +1764,24 @@ Puis ajoute la section « ## Corrections », uniquement sur son dernier message 
             const french = target === 'talkInput' || (target === 'intent' && writeMode === 'fix');
             let text = '';
             const transcribe = async provider => {
-            if (provider === 'openai' && getOpenAIKey()) {
-              text = await transcribeOpenAI(getOpenAIKey(), wavBlob, french);
-            } else if (provider === 'groq' && getKey('groq')) {
-              text = await transcribeOpenAI(getKey('groq'), wavBlob, french, 'whisper-large-v3', 'https://api.groq.com/openai/v1/audio/transcriptions');
-            } else {
-              const data = await blobToBase64(wavBlob);
-              const prompt = french
-                ? 'The audio is in FRENCH, spoken by a native Persian speaker with a Persian accent. It is never English or Spanish. Transcribe it verbatim in French. Keep grammar mistakes and wrong words as said; do not correct or translate.'
-                : 'The audio is in PERSIAN (Farsi). It is never Arabic, English or Spanish. Transcribe it verbatim in Persian script; French or English words and names inside it stay in Latin script (work terms may include Zara, réserve plié, suspendu, SINT, portant, cintrage, déhousser, balayage, RSR). Do not translate.';
-              const contents = [{ role: 'user', parts: [{ inline_data: { mime_type: 'audio/wav', data } }, { text: french ? 'Transcris en français.' : 'این صدا فارسی است. عین گفته‌ها را بنویس.' }] }];
-              const sys = prompt + ' Output only the transcript. If there is no clear speech, output nothing.';
-              try { text = await callGemini(getGeminiKey(), sys, contents, { temperature: 0 }, TRANSCRIBE_MODEL, 12000); }
-              catch { text = await callGemini(getGeminiKey(), sys, contents, { temperature: 0 }, MODEL, 12000); }
-            }
+              if (provider === 'groq') {
+                const gk = getKey('groq');
+                if (!gk) throw new Error('Clé Groq manquante.');
+                text = await transcribeGroq(gk, wavBlob, french);
+              } else {
+                const gemKey = getGeminiKey();
+                if (!gemKey) throw new Error('Clé Gemini manquante.');
+                const data = await blobToBase64(wavBlob);
+                const prompt = french
+                  ? 'The audio is in FRENCH, spoken by a native Persian speaker with a Persian accent. It is never English or Spanish. Transcribe it verbatim in French. Keep grammar mistakes and wrong words as said; do not correct or translate.'
+                  : 'The audio is in PERSIAN (Farsi). It is never Arabic, English or Spanish. Transcribe it verbatim in Persian script; French or English words and names inside it stay in Latin script (work terms may include Zara, réserve plié, suspendu, SINT, portant, cintrage, déhousser, balayage, RSR). Do not translate.';
+                const contents = [{ role: 'user', parts: [{ inline_data: { mime_type: 'audio/wav', data } }, { text: french ? 'Transcris en français.' : 'این صدا فارسی است. عین گفته‌ها را بنویس.' }] }];
+                const sys = prompt + ' Output only the transcript. If there is no clear speech, output nothing.';
+                try { text = await callGemini(gemKey, sys, contents, { temperature: 0 }, TRANSCRIBE_MODEL, 12000); }
+                catch { text = await callGemini(gemKey, sys, contents, { temperature: 0 }, MODEL, 12000); }
+              }
             };
-            if (getProvider() === 'auto') await autoRun(['gemini', 'groq', 'openai'], transcribe);
+            if (getProvider() === 'auto') await autoRun(transcribe);
             else await transcribe(getProvider());
             const field = $(target);
             field.value = (field.value + ' ' + text).trim();
