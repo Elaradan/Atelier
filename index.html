@@ -71,158 +71,198 @@
       padding: env(safe-area-inset-top) 0 env(safe-area-inset-bottom);
     }
 
-    button, input, textarea { font-family: inherit; color: inherit; }
+    button, input, textarea, select { font-family: inherit; color: inherit; }
     button { cursor: pointer; }
     [hidden] { display: none !important; }
 
-    .container { max-width: 680px; margin: 0 auto; padding: 20px 20px 48px; }
+    .container { max-width: 680px; margin: 0 auto; padding: 14px 20px 112px; }
 
-    header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 22px; padding-top: 8px; }
+    header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 18px; padding-top: 4px; }
     .brand { font-weight: 800; font-size: 1.25rem; letter-spacing: -0.04em; }
 
     .icon-btn {
       position: relative;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: auto;
+      height: auto;
+      padding: 6px;
+      background: none;
+      border: none;
+      border-radius: 8px;
+      color: var(--text-soft);
+    }
+    .icon-btn:hover, .icon-btn:active { color: var(--text); }
+
+    .api-dot { position: absolute; top: 5px; right: 5px; width: 6px; height: 6px; border-radius: 50%; background: var(--text-soft); opacity: 0.45; }
+    .api-dot.ready { background: var(--slate); opacity: 1; }
+
+    .tabs, .seg {
       display: grid;
-      place-items: center;
-      width: 38px;
-      height: 38px;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 3px;
+      padding: 3px;
+      margin-bottom: 14px;
       background: var(--surface);
       border: 1px solid var(--border);
-      border-radius: 50%;
+      border-radius: 12px;
     }
-    .icon-btn:active { background: var(--surface-hover); }
+    .tab, .seg button { padding: 8px 10px; background: none; border: none; border-radius: 9px; font-size: 0.84rem; font-weight: 600; color: var(--text-soft); white-space: nowrap; }
+    .tab.active, .seg .on { background: var(--bg); color: var(--text); box-shadow: 0 1px 4px var(--shadow); }
 
-    .api-dot { position: absolute; top: 4px; right: 4px; width: 7px; height: 7px; border-radius: 50%; background: var(--text-soft); opacity: 0.45; }
-    .api-dot.ready { background: var(--text); opacity: 1; }
-
-    .tabs { grid-template-columns: 1fr 1fr !important;
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 4px;
-      padding: 4px;
-      margin-bottom: 12px;
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 14px;
-    }
-    .tab { padding: 10px 6px; background: none; border: none; border-radius: 10px; font-size: 0.82rem; font-weight: 600; color: var(--text-soft); white-space: nowrap; }
-    .tab.active { background: var(--bg); color: var(--text); box-shadow: 0 2px 8px var(--shadow); }
-
-    .mode-hint { display: flex; justify-content: space-between; align-items: center; min-height: 20px; margin-bottom: 12px; padding: 0 4px; font-size: 0.78rem; color: var(--text-soft); }
-    .mode-hint button { white-space: nowrap; background: none; border: none; color: var(--text); font-size: inherit; font-weight: 600; text-decoration: underline; text-underline-offset: 3px; }
-
-    .input-group { position: relative; margin-bottom: 22px; }
+    .input-group { position: relative; margin-bottom: 16px; }
 
     textarea {
       width: 100%;
-      min-height: 108px;
-      padding: 18px 20px 56px;
+      min-height: 104px;
+      padding: 16px 18px 52px;
       background: var(--surface);
       border: 1px solid var(--border);
       border-radius: 16px;
-      font-size: 1.05rem;
+      font-size: 1rem;
       resize: none;
       outline: none;
     }
     textarea:focus { background: var(--bg); border-color: var(--text); }
     textarea::placeholder { color: var(--text-soft); }
 
-    .input-actions { position: absolute; bottom: 14px; left: 14px; right: 14px; display: flex; justify-content: space-between; align-items: center; }
-    .clear-btn { padding: 6px 10px; background: none; border: none; color: var(--text-soft); font-size: 0.85rem; font-weight: 500; }
-    .submit-btn { padding: 5px 14px; background: var(--text); color: var(--bg); border: none; border-radius: 999px; font-size: 0.8rem; font-weight: 600; }
+    .input-actions { position: absolute; bottom: 12px; left: 12px; right: 12px; display: flex; justify-content: space-between; align-items: center; }
+    .clear-btn { padding: 6px 10px; background: none; border: none; color: var(--text-soft); font-size: 0.84rem; font-weight: 500; }
+    .submit-btn { padding: 6px 15px; background: var(--text); color: var(--bg); border: none; border-radius: 999px; font-size: 0.82rem; font-weight: 600; }
     .submit-btn:disabled { opacity: 0.35; }
 
+    .chips { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 14px; }
+
     .result { display: flex; flex-direction: column; gap: 10px; }
-    .result-header { display: flex; justify-content: space-between; align-items: center; gap: 8px; padding-bottom: 10px; border-bottom: 1px solid var(--border); }
-    .result-meta { display: flex; align-items: baseline; gap: 10px; min-width: 0; }
-    .result-label { font-size: 0.7rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.08em; color: var(--slate); white-space: nowrap; }
-    .result-query { font-size: 1.08rem; font-weight: 700; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-    .result-actions { display: flex; gap: 4px; flex-shrink: 0; }
+    .result-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      padding-bottom: 10px;
+      border-bottom: 1px solid var(--border);
+      flex-wrap: wrap;
+    }
+    .result-meta {
+      display: flex;
+      align-items: baseline;
+      gap: 8px;
+      flex: 1 1 200px;
+      min-width: 0;
+    }
+    .result-label {
+      font-size: 0.7rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--slate);
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+    .result-query {
+      font-size: 1.05rem;
+      font-weight: 700;
+      min-width: 0;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    .result-status {
+      font-size: 0.76rem;
+      font-weight: 600;
+      color: var(--text-soft);
+      white-space: nowrap;
+    }
+    .result-actions { display: flex; gap: 4px; flex-wrap: wrap; align-items: center; }
 
-    .tool-btn { padding: 5px 9px; background: none; border: 1px solid transparent; border-radius: 8px; font-size: 0.78rem; font-weight: 600; }
-    .tool-btn.active { background: var(--muted-soft); border-color: var(--muted); }
+    .tool-btn { padding: 5px 9px; background: none; border: 1px solid transparent; border-radius: 8px; font-size: 0.78rem; font-weight: 600; color: var(--text-soft); white-space: nowrap; }
+    .tool-btn:hover { color: var(--text); }
+    .tool-btn.active { background: var(--muted-soft); border-color: var(--muted); color: var(--text); }
 
-    .section-nav { display: flex; gap: 6px; padding: 4px 0; overflow-x: auto; scrollbar-width: none; }
+    .section-nav { display: flex; gap: 6px; padding: 2px 0; overflow-x: auto; scrollbar-width: none; }
     .nav-pill { flex: none; padding: 4px 10px; background: none; border: 1px solid var(--border); border-radius: 999px; font-size: 0.74rem; font-weight: 600; color: var(--text-soft); }
     .nav-pill.active { background: var(--muted-soft); border-color: var(--muted); color: var(--text); }
 
-    .result-card { padding: 24px 22px; background: var(--surface); border: 1px solid var(--border); border-radius: 16px; font-size: 0.97rem; line-height: 1.75; overflow-x: auto; }
+    .result-card { padding: 20px 20px; background: var(--surface); border: 1px solid var(--border); border-radius: 16px; font-size: 0.96rem; line-height: 1.75; overflow-x: auto; }
     .result-card section { border-radius: 8px; transition: background 0.45s; }
     .result-card section.flash { background: var(--muted-soft); }
-    .result-card section + section { margin-top: 22px; }
+    .result-card section + section { margin-top: 20px; }
     .result-card h2 {
       margin-bottom: 8px;
       padding-bottom: 6px;
       border-bottom: 1px solid var(--border);
-      font-size: 0.82rem;
+      font-size: 0.8rem;
       font-weight: 700;
       text-transform: uppercase;
       letter-spacing: 0.06em;
       color: var(--slate);
     }
     .result-card p { margin-bottom: 10px; }
-    .result-card ul, .result-card ol { margin: 4px 0 14px; padding-inline-start: 18px; }
+    .result-card ul, .result-card ol { margin: 4px 0 12px; padding-inline-start: 18px; }
     .result-card section > ul { padding: 0; list-style: none; }
     .result-card section > ul > li { padding: 8px 0; border-bottom: 1px solid var(--line); }
     .result-card section > ul > li:last-child { border-bottom: none; }
     .result-card li > ul { margin: 0; list-style: none; padding: 0; }
     .result-card strong { color: var(--muted); }
-    .result-card table { width: 100%; margin: 14px 0; border-collapse: collapse; font-size: 0.88rem; }
+    .result-card table { width: 100%; margin: 12px 0; border-collapse: collapse; font-size: 0.88rem; }
     .result-card th, .result-card td { padding: 8px 10px; border-bottom: 1px solid var(--border); text-align: start; }
 
-    .say-btn { margin-inline-start: 8px; padding: 0 8px; background: none; border: 1px solid var(--border); border-radius: 999px; font-size: 0.72rem; font-weight: 600; }
+    .say-btn { margin-inline-start: 8px; padding: 1px 8px; background: none; border: 1px solid var(--border); border-radius: 999px; font-size: 0.72rem; font-weight: 600; color: var(--text-soft); }
 
     .summary .section-nav,
     .summary section:not([data-summary]),
     .summary section[data-summary="example"] > ul > li + li { display: none; }
 
-    .loading { display: flex; flex-direction: column; gap: 10px; padding: 22px; background: var(--surface); border: 1px solid var(--border); border-radius: 16px; }
+    .loading { display: flex; flex-direction: column; gap: 10px; padding: 20px; background: var(--surface); border: 1px solid var(--border); border-radius: 16px; }
     .skeleton { height: 13px; border-radius: 6px; background: linear-gradient(90deg, var(--surface) 25%, var(--shimmer) 50%, var(--surface) 75%); background-size: 200% 100%; animation: shimmer 1.4s infinite; }
     @keyframes shimmer { from { background-position: 200% 0; } to { background-position: -200% 0; } }
 
-    .error-box { margin-bottom: 16px; padding: 13px 16px; background: var(--error-bg); color: var(--error-text); border: 1px solid var(--error-border); border-radius: 12px; font-size: 0.88rem; }
+    .error-box { margin-bottom: 14px; padding: 11px 14px; background: var(--error-bg); color: var(--error-text); border-left: 2px solid var(--error-border); border-radius: 0 10px 10px 0; font-size: 0.86rem; font-weight: 500; }
 
     .modal-backdrop { position: fixed; inset: 0; z-index: 100; display: flex; align-items: center; justify-content: center; padding: 20px; background: var(--backdrop); backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px); }
-    .modal { width: 100%; max-width: 420px; padding: 24px; background: var(--bg); border: 1px solid var(--border); border-radius: 20px; }
-    .modal h2 { font-size: 1.12rem; margin-bottom: 8px; }
-    .modal p { margin-bottom: 16px; font-size: 0.86rem; line-height: 1.5; color: var(--text-soft); }
-    .modal input { width: 100%; margin-bottom: 12px; padding: 12px 14px; background: var(--surface); border: 1px solid var(--border); border-radius: 12px; font-size: 0.95rem; outline: none; direction: ltr; }
-    .modal-actions { display: flex; gap: 10px; margin-top: 6px; }
-    .modal-actions button { flex: 1; padding: 11px; background: var(--surface); border: 1px solid var(--border); border-radius: 999px; font-weight: 600; }
+    .modal { width: 100%; max-width: 420px; max-height: 85vh; overflow-y: auto; padding: 22px; background: var(--bg); border: 1px solid var(--border); border-radius: 20px; }
+    .modal h2 { font-size: 1.08rem; margin-bottom: 8px; }
+    .modal p { margin-bottom: 14px; font-size: 0.85rem; line-height: 1.5; color: var(--text-soft); }
+    .modal input, .modal textarea { width: 100%; margin-bottom: 12px; padding: 12px 14px; background: var(--surface); border: 1px solid var(--border); border-radius: 12px; font-size: 0.95rem; outline: none; }
+    .modal input[type="password"] { direction: ltr; }
+    .modal textarea { min-height: 80px; font-size: 15px; }
+    .modal .link { background: none; border-color: transparent; color: var(--text-soft); padding-inline: 4px; }
+    .modal-actions { display: flex; gap: 8px; margin-top: 8px; }
+    .modal-actions button { flex: 1; padding: 11px; background: var(--surface); border: 1px solid var(--border); border-radius: 999px; font-weight: 600; font-size: 0.88rem; }
     .modal-actions .primary { background: var(--text); color: var(--bg); border-color: var(--text); }
 
-    .container { padding-bottom: 120px; }
-    .nav { position: fixed; left: 0; right: 0; bottom: 0; z-index: 50; display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px; padding: 8px 12px calc(8px + env(safe-area-inset-bottom)); background: var(--surface); border-top: 1px solid var(--border); }
-    .nav button, .seg button { padding: 10px; background: none; border: none; border-radius: 10px; font-weight: 600; font-size: .85rem; color: var(--text-soft); }
-    .nav .on, .seg .on { background: var(--bg); color: var(--text); }
-    .seg { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; padding: 4px; margin-bottom: 12px; background: var(--surface); border: 1px solid var(--border); border-radius: 14px; }
-    .view textarea { min-height: 80px; padding: 12px 16px; margin-bottom: 10px; font-size: 1rem; }
+    .nav { position: fixed; left: 0; right: 0; bottom: 0; z-index: 50; display: grid; grid-template-columns: repeat(3, 1fr); gap: 3px; padding: 8px 12px calc(8px + env(safe-area-inset-bottom)); background: var(--bg); border-top: 1px solid var(--border); }
+    .nav button { padding: 9px 8px; background: none; border: none; border-radius: 10px; font-weight: 600; font-size: 0.84rem; color: var(--text-soft); }
+    .nav .on { background: var(--surface); color: var(--text); }
+
+    .view textarea { min-height: 78px; padding: 12px 16px; margin-bottom: 10px; font-size: 0.98rem; }
+    #writeForm > textarea, #writeMore > textarea { border-color: transparent; }
     .opts { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 10px; }
-    select { width: 100%; padding: 9px 12px; background: var(--surface); color: var(--text); border: 1px solid var(--border); border-radius: 12px; font: inherit; font-size: 16px; }
-    .row { display: flex; gap: 8px; justify-content: flex-end; margin-bottom: 16px; }
-    .pill { padding: 8px 16px; background: var(--surface); border: 1px solid var(--border); border-radius: 999px; font-weight: 600; font-size: .85rem; }
+    select { width: 100%; padding: 9px 12px; background: var(--surface); color: var(--text); border: 1px solid var(--border); border-radius: 12px; font-size: 15px; }
+
+    .row { display: flex; gap: 8px; justify-content: flex-end; align-items: center; margin-bottom: 16px; flex-wrap: wrap; }
+    .row .start { margin-inline-end: auto; padding-inline: 4px; }
+    .pill { padding: 7px 14px; background: var(--surface); border: 1px solid var(--border); border-radius: 999px; font-weight: 600; font-size: 0.82rem; }
+    .view .row .pill:not(.main):not(.rec) { background: none; border-color: var(--border); color: var(--text-soft); }
     .pill.main { background: var(--text); color: var(--bg); border-color: var(--text); }
     .pill.rec { background: var(--error-bg); color: var(--error-text); border-color: var(--error-border); }
-    .pill:disabled { opacity: .35; }
+    .pill:disabled { opacity: 0.35; }
+
     .chat { display: flex; flex-direction: column; gap: 10px; margin-bottom: 14px; }
-    .me { align-self: flex-end; max-width: 85%; padding: 10px 14px; border: 1px solid var(--border); border-radius: 16px; white-space: pre-wrap; }
-    .bot { white-space: normal; }
+    .me { align-self: flex-end; max-width: 85%; padding: 10px 14px; background: var(--surface); border: 1px solid var(--border); border-radius: 16px; white-space: pre-wrap; font-size: 0.94rem; }
+    .bot { align-self: stretch; max-width: 100%; white-space: normal; }
     .bot .text { white-space: pre-wrap; }
-    .bot .tools { display: flex; gap: 8px; margin-top: 10px; flex-wrap: wrap; }
-    .thread { display: flex; align-items: center; gap: 8px; margin-bottom: 6px; border: 1px solid var(--border); border-radius: 10px; }
-    .thread button { background: none; border: none; padding: 7px 12px; font-size: .8rem; }
-    .thread .open { flex: 1; min-width: 0; text-align: start; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; color: var(--text-soft); }
+    .bot .tools { display: flex; gap: 6px; margin-top: 10px; flex-wrap: wrap; }
+
+    #threads { margin-top: 8px; }
+    .thread { display: flex; align-items: center; gap: 6px; padding: 4px 0; border-bottom: 1px solid var(--line); }
+    .thread button { background: none; border: none; padding: 6px 8px; font-size: 0.8rem; color: var(--text-soft); }
+    .thread .open { flex: 1; min-width: 0; text-align: start; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
     .thread .open strong { color: var(--text); margin-inline-end: 8px; }
-    .modal { max-height: 85vh; overflow-y: auto; }
-    .modal textarea { min-height: 80px; padding: 12px 14px; font-size: 16px; margin-bottom: 12px; }
-    .view .row .pill:not(.main):not(.rec), .modal .link { background: none; border-color: transparent; color: var(--text-soft); }
-    .view .row { align-items: center; }
-    .view .row .start { margin-inline-end: auto; padding-inline: 0; }
-    #writeForm > textarea, #writeMore > textarea { border-color: transparent; }
-    .chips { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 14px; }
-    .result-card table { display: block; overflow-x: auto; }
-    #history { margin-top: 10px; }
-    .note { padding: 10px 0; border-bottom: 1px solid var(--line); font-size: .9rem; }
+
+    #history { margin-top: 8px; }
+    .note { padding: 10px 0; border-bottom: 1px solid var(--line); font-size: 0.9rem; display: flex; flex-direction: column; gap: 6px; }
   </style>
 </head>
 <body>
@@ -231,56 +271,56 @@
       <div class="brand">Atelier</div>
       <button class="icon-btn" id="settingsBtn" type="button" aria-label="Paramètres API">
         <span class="api-dot" id="apiDot"></span>
-        <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
           <circle cx="12" cy="12" r="3"/>
-          <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/>
+          <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06-.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/>
         </svg>
       </button>
     </header>
 
     <div class="error-box" id="errorBox" hidden></div>
+
     <div id="view-dict">
-    <div class="tabs" role="tablist">
-      <button class="tab" type="button" role="tab" data-mode="fr">Français</button>
-      <button class="tab" type="button" role="tab" data-mode="fa_syn">Synonymes FA</button>
-    </div>
-
-    <div class="mode-hint" id="modeHint"></div>
-
-    <div class="input-group">
-      <textarea id="queryInput"></textarea>
-      <div class="input-actions">
-        <button class="clear-btn" id="clearBtn" type="button">Effacer</button>
-        <button class="submit-btn" id="submitBtn" type="button">Rechercher</button>
+      <div class="tabs" role="tablist">
+        <button class="tab" type="button" role="tab" data-mode="fr">Français</button>
+        <button class="tab" type="button" role="tab" data-mode="fa_syn">Synonymes FA</button>
       </div>
-    </div>
 
-
-    <div class="loading" id="loadingBox" hidden>
-      <div class="skeleton" style="width: 40%"></div>
-      <div class="skeleton"></div>
-      <div class="skeleton" style="width: 75%"></div>
-      <div class="skeleton"></div>
-    </div>
-
-    <div class="chips" id="history"></div>
-    <div class="result" id="result" hidden>
-      <div class="result-header">
-        <div class="result-meta">
-          <span class="result-label" id="resultLabel"></span>
-          <span class="result-query" id="resultQuery" dir="auto"></span>
-        </div>
-        <div class="result-actions">
-          <button class="tool-btn" id="speakBtn" type="button">Audio</button>
-          <button class="tool-btn" id="summaryBtn" type="button">Synthèse</button>
-          <button class="tool-btn" id="copyBtn" type="button">Copier</button>
-          <button class="tool-btn" id="keepBtn" type="button">Garder</button>
-          <button class="tool-btn" id="fullBtn" type="button" hidden>Analyse complète</button>
+      <div class="input-group">
+        <textarea id="queryInput"></textarea>
+        <div class="input-actions">
+          <button class="clear-btn" id="clearBtn" type="button">Effacer</button>
+          <button class="submit-btn" id="submitBtn" type="button">Rechercher</button>
         </div>
       </div>
-      <div class="section-nav" id="sectionNav"></div>
-      <div class="result-card" id="resultCard"></div>
-    </div>
+
+      <div class="loading" id="loadingBox" hidden>
+        <div class="skeleton" style="width: 40%"></div>
+        <div class="skeleton"></div>
+        <div class="skeleton" style="width: 75%"></div>
+        <div class="skeleton"></div>
+      </div>
+
+      <div class="chips" id="history"></div>
+
+      <div class="result" id="result" hidden>
+        <div class="result-header">
+          <div class="result-meta">
+            <span class="result-label" id="resultLabel"></span>
+            <span class="result-query" id="resultQuery" dir="auto"></span>
+          </div>
+          <div class="result-actions">
+            <span class="result-status" id="resultStatus" hidden></span>
+            <button class="tool-btn" id="speakBtn" type="button">Audio</button>
+            <button class="tool-btn" id="summaryBtn" type="button">Synthèse</button>
+            <button class="tool-btn" id="copyBtn" type="button">Copier</button>
+            <button class="tool-btn" id="keepBtn" type="button">Garder</button>
+            <button class="tool-btn" id="fullBtn" type="button" hidden>Analyse complète</button>
+          </div>
+        </div>
+        <div class="section-nav" id="sectionNav"></div>
+        <div class="result-card" id="resultCard"></div>
+      </div>
     </div>
 
     <div class="view" id="view-write" hidden>
@@ -292,13 +332,22 @@
         <textarea id="person" dir="auto" rows="1" placeholder="Nom de la personne (facultatif)" style="min-height:0"></textarea>
         <textarea id="received" dir="auto" placeholder="Message reçu (facultatif)"></textarea>
         <textarea id="intent" dir="auto"></textarea>
-        <div class="row"><button type="button" class="pill start opts-btn">Options</button><button type="button" class="pill" data-mic="intent" aria-label="Micro"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true" style="display:block"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21"/></svg></button><button type="button" class="pill main" id="writeGo">Rédiger</button></div>
+        <div class="row">
+          <button type="button" class="pill start opts-btn">Options</button>
+          <button type="button" class="pill" data-mic="intent" aria-label="Micro"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true" style="display:block"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21"/></svg></button>
+          <button type="button" class="pill main" id="writeGo">Rédiger</button>
+        </div>
       </div>
       <div class="chat" id="writeChat"></div>
       <div id="writeMore" hidden>
         <textarea id="replyIn" dir="auto" placeholder="Réponse reçue (collez ici)"></textarea>
         <textarea id="writeNext" dir="auto" placeholder="چه چیزی را تغییر بدهم؟ یا سؤالت را بپرس"></textarea>
-        <div class="row"><button type="button" class="pill start" id="writeNew">Retour</button><button type="button" class="pill opts-btn">Options</button><button type="button" class="pill" data-mic="writeNext" aria-label="Micro"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true" style="display:block"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21"/></svg></button><button type="button" class="pill main" id="writeSend">Envoyer</button></div>
+        <div class="row">
+          <button type="button" class="pill start" id="writeNew">Retour</button>
+          <button type="button" class="pill opts-btn">Options</button>
+          <button type="button" class="pill" data-mic="writeNext" aria-label="Micro"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true" style="display:block"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21"/></svg></button>
+          <button type="button" class="pill main" id="writeSend">Envoyer</button>
+        </div>
       </div>
       <div id="threads"></div>
     </div>
@@ -306,7 +355,12 @@
     <div class="view" id="view-talk" hidden>
       <div class="chat" id="talkChat"></div>
       <textarea id="talkInput" placeholder="Écrivez en français ou touchez Parler"></textarea>
-      <div class="row"><button type="button" class="pill start" id="notesBtn">Carnet</button><button type="button" class="pill" id="talkNew">Nouveau</button><button type="button" class="pill" data-mic="talkInput" aria-label="Micro"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true" style="display:block"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21"/></svg></button><button type="button" class="pill main" id="talkSend">Envoyer</button></div>
+      <div class="row">
+        <button type="button" class="pill start" id="notesBtn">Carnet</button>
+        <button type="button" class="pill" id="talkNew">Nouveau</button>
+        <button type="button" class="pill" data-mic="talkInput" aria-label="Micro"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true" style="display:block"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21"/></svg></button>
+        <button type="button" class="pill main" id="talkSend">Envoyer</button>
+      </div>
     </div>
   </div>
 
@@ -320,12 +374,12 @@
     <div class="modal">
       <div id="optsBody"></div>
       <div class="chips"><button type="button" class="pill zara">Zara</button></div>
-        <div hidden>
-          <select id="tone" aria-label="Ton"><option value="">Ton : auto</option><option>amical</option><option>professionnel</option><option>formel</option></select>
-          <select id="length" aria-label="Longueur"><option value="">Longueur : auto</option><option>court</option><option>moyen</option><option>long</option></select>
-          <select id="address" aria-label="Tu ou vous"><option value="">Tu / vous : auto</option><option>tu</option><option>vous</option></select>
-          <select id="lang" aria-label="Langue"><option value="">Langue : auto</option><option>français</option><option>anglais</option></select>
-        </div>
+      <div hidden>
+        <select id="tone" aria-label="Ton"><option value="">Ton : auto</option><option>amical</option><option>professionnel</option><option>formel</option></select>
+        <select id="length" aria-label="Longueur"><option value="">Longueur : auto</option><option>court</option><option>moyen</option><option>long</option></select>
+        <select id="address" aria-label="Tu ou vous"><option value="">Tu / vous : auto</option><option>tu</option><option>vous</option></select>
+        <select id="lang" aria-label="Langue"><option value="">Langue : auto</option><option>français</option><option>anglais</option></select>
+      </div>
       <div class="modal-actions"><button type="button" class="primary close">OK</button></div>
     </div>
   </div>
@@ -447,7 +501,6 @@ Sections (analyse approfondie d'un mot ou d'un verbe)
     let lastQuery = '';
     let lastOutput = '';
 
-    // « lexicon_api_key » : ancien nom, conservé pour ne pas perdre une clé déjà enregistrée.
     const getApiKey = () => localStorage.getItem('dictionary_api_key') || localStorage.getItem('lexicon_api_key') || '';
 
     function updateApiDot() {
@@ -480,14 +533,17 @@ Si, et seulement si, l'entrée est un verbe (ou une locution verbale), ajoutez t
 Indicatif (présent, passé composé, imparfait, plus-que-parfait, passé simple, passé antérieur, futur simple, futur antérieur) ; Subjonctif (présent, passé, imparfait, plus-que-parfait) ; Conditionnel (présent, passé) ; Impératif (présent, passé) ; Infinitif, Participe et Gérondif (présent et passé).
 Un titre « ### » par mode et un tableau par groupe de deux temps (personnes en lignes).`;
 
-    function updateModeHint() {}
-
     function setMode(next) {
       mode = next;
       tabs.forEach(tab => tab.classList.toggle('active', tab.dataset.mode === mode));
       queryInput.placeholder = MODES[mode].placeholder;
       queryInput.dir = MODES[mode].dir;
-      updateModeHint();
+    }
+
+    function setStatus(text = '') {
+      const el = $('resultStatus');
+      el.textContent = text;
+      el.hidden = !text;
     }
 
     function speak(text) {
@@ -503,7 +559,6 @@ Un titre « ### » par mode et un tableau par groupe de deux temps (personnes en
       $('summaryBtn').classList.toggle('active', active);
     }
 
-    // Regroupe chaque titre « ## » et son contenu dans une <section>.
     function buildSections(html) {
       const template = document.createElement('template');
       template.innerHTML = html;
@@ -593,7 +648,6 @@ Un titre « ### » par mode et un tableau par groupe de deux temps (personnes en
       return text;
     }
 
-    // Une seule nouvelle tentative, pour les erreurs temporaires (réseau, quota par minute, serveur).
     async function callWithRetry(...args) {
       try {
         return await callGemini(...args);
@@ -619,6 +673,7 @@ Un titre « ### » par mode et un tableau par groupe de deux temps (personnes en
 
       $('errorBox').hidden = true;
       result.hidden = true;
+      setStatus('');
       $('loadingBox').hidden = false;
       $('submitBtn').disabled = true;
 
@@ -629,14 +684,15 @@ Un titre « ### » par mode et un tableau par groupe de deux temps (personnes en
         output = output.replace(/^\W*VERBE\s*:.*$/m, '').trim();
         show(output, query, requestMode);
         if (verb) {
-          $('resultLabel').textContent = 'Conjugaison en cours…';
+          setStatus('Conjugaison…');
           try {
             output += '\n\n' + await callWithRetry(apiKey, CONJ_SYSTEM, verb, { temperature: 0 }, TRANSCRIBE_MODEL)
               .catch(() => callWithRetry(apiKey, CONJ_SYSTEM, verb, { temperature: 0 }));
             show(output, query, requestMode);
           } catch (error) {
-            $('resultLabel').textContent = MODES[requestMode].label;
             showError('Conjugaison : ' + error.message);
+          } finally {
+            setStatus('');
           }
         }
         remember({ q: query, mode: requestMode, out: output });
@@ -649,14 +705,12 @@ Un titre « ### » par mode et un tableau par groupe de deux temps (personnes en
     }
 
     tabs.forEach(tab => tab.addEventListener('click', () => setMode(tab.dataset.mode)));
-    queryInput.addEventListener('input', updateModeHint);
     queryInput.addEventListener('keydown', event => {
       if ((event.metaKey || event.ctrlKey) && event.key === 'Enter') search();
     });
     $('submitBtn').addEventListener('click', search);
     $('clearBtn').addEventListener('click', () => {
       queryInput.value = '';
-      updateModeHint();
       queryInput.focus();
     });
 
@@ -999,7 +1053,6 @@ Puis ajoute la section « ## Corrections », uniquement sur son dernier message 
       try {
         const data = JSON.parse(await file.text());
         if (!Array.isArray(data.threads) || !Array.isArray(data.notes)) throw new Error();
-        // Fusion : rien n'est effacé, les éléments déjà présents sont conservés.
         const merge = (now, old) => [...now, ...old.filter(o => !now.some(n => n.id === o.id))].sort((a, b) => (b.date || b.id) - (a.date || a.id));
         storeThreads(merge(loadThreads(), data.threads));
         storeNotes(merge(loadNotes(), data.notes));
@@ -1062,16 +1115,15 @@ Puis ajoute la section « ## Corrections », uniquement sur son dernier message 
       if (!key || !current || $('submitBtn').disabled) return;
       const { q, mode: m } = current;
       $('submitBtn').disabled = $('fullBtn').disabled = true;
-      $('resultLabel').textContent = 'Analyse en cours…';
+      setStatus('Analyse…');
       try {
         const output = await callWithRetry(key, PROMPTS.fr_mode2, q);
         show(output, q, m);
         remember({ q, mode: m, out: output });
-      } catch (error) { showError(error.message); $('resultLabel').textContent = MODES[m].label; }
-      finally { $('submitBtn').disabled = $('fullBtn').disabled = false; }
+      } catch (error) { showError(error.message); }
+      finally { setStatus(''); $('submitBtn').disabled = $('fullBtn').disabled = false; }
     };
 
-    // Une carte par mot gardé et par faute corrigée (ligne contenant « → »).
     let deck = [], card = 0;
     function buildDeck() {
       const words = read('atelier_words').map(w => ({ front: w.q, back: w.out.split(/^## Conjugaison/m)[0] }));
@@ -1129,7 +1181,6 @@ Puis ajoute la section « ## Corrections », uniquement sur son dernier message 
     $('talkSend').onclick = sendTalk;
     $('talkNew').onclick = () => { talkHistory.length = 0; $('talkChat').replaceChildren(); $('talkInput').value = ''; voiceUsed = false; };
 
-    // Enregistrement converti en WAV mono 16 kHz, format accepté par Gemini (Safari enregistre en MP4).
     async function toWavBase64(blob) {
       const ctx = new (window.AudioContext || window.webkitAudioContext)();
       const audio = await ctx.decodeAudioData(await blob.arrayBuffer());
