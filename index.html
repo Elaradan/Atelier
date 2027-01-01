@@ -652,40 +652,33 @@
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 8px;
-      margin-bottom: 8px;
-      padding-bottom: 6px;
+      gap: 10px;
+      margin-bottom: 10px;
+      padding-bottom: 8px;
       border-bottom: 1px solid var(--line);
     }
     .chat-meta {
       display: flex;
-      align-items: center;
-      gap: 8px;
+      flex-direction: column;
+      gap: 2px;
       min-width: 0;
       flex: 1;
     }
     .chat-title {
-      font-size: 0.86rem;
+      font-size: 0.88rem;
       font-weight: 700;
-      color: var(--text-soft);
+      color: var(--text);
       overflow: hidden;
       text-overflow: ellipsis;
       white-space: nowrap;
     }
     .chat-tags {
-      display: flex;
-      gap: 4px;
-      flex-shrink: 0;
-    }
-    .chat-tag {
-      padding: 2px 7px;
-      background: var(--muted-soft);
-      border: 1px solid var(--border);
-      border-radius: 999px;
-      font-size: 0.68rem;
-      font-weight: 700;
-      color: var(--slate);
+      font-size: 0.72rem;
+      font-weight: 500;
+      color: var(--text-soft);
       white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
     }
 
     .chat { display: flex; flex-direction: column; gap: 10px; margin-bottom: 12px; }
@@ -827,7 +820,7 @@
         <div class="chat-top">
           <div class="chat-meta">
             <span class="chat-title" id="writeTitle" dir="auto"></span>
-            <div class="chat-tags" id="writeTags"></div>
+            <span class="chat-tags" id="writeTags" hidden></span>
           </div>
           <button type="button" class="pill" id="writeNew">Retour</button>
         </div>
@@ -1705,7 +1698,6 @@ Puis ajoute la section « ## Corrections », uniquement sur son dernier message 
 
     function renderThreadTags(opts = [], isZara = false) {
       const box = $('writeTags');
-      box.replaceChildren();
       const [tone, length, address, lang, format] = opts;
       const tags = [];
       if (format === 'email') tags.push('Email');
@@ -1713,12 +1705,8 @@ Puis ajoute la section « ## Corrections », uniquement sur son dernier message 
       if (address) tags.push(address);
       if (lang) tags.push(lang === 'anglais' ? 'EN' : 'FR');
       if (isZara) tags.push('Zara');
-      tags.forEach(label => {
-        const tag = document.createElement('span');
-        tag.className = 'chat-tag';
-        tag.textContent = label;
-        box.appendChild(tag);
-      });
+      box.textContent = tags.join(' · ');
+      box.hidden = tags.length === 0;
     }
 
     function setZara(on) {
