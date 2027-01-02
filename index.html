@@ -845,8 +845,8 @@
           <select class="poem-poet" id="poemPoetSelect" aria-label="سراینده گنجور" hidden>
             <option value="">همه سرایندگان</option>
           </select>
-          <button class="poem-btn" id="poemSearchBtn" type="button" hidden>جست‌وجوی چامه</button>
-          <button class="poem-btn" id="randomPoemBtn" type="button" hidden>چامهٔ گذرا</button>
+          <button class="poem-btn" id="poemSearchBtn" type="button" hidden>جست‌وجوی چکامه</button>
+          <button class="poem-btn" id="randomPoemBtn" type="button" hidden>چکامهٔ گذرا</button>
           <button class="submit-btn" id="submitBtn" type="button">Rechercher</button>
         </div>
       </div>
@@ -952,7 +952,7 @@
       </div>
       <div class="notes-filter" id="notesFilter">
         <button type="button" class="on" data-nf="all">همه</button>
-        <button type="button" data-nf="poem">چامه‌ها</button>
+        <button type="button" data-nf="poem">چکامه‌ها</button>
         <button type="button" data-nf="talk">گفتگو</button>
       </div>
       <div id="notesBody"></div>
@@ -1063,7 +1063,7 @@ Sections (analyse approfondie d'un mot ou d'un verbe)
       fa_syn: `تو یک دستیار تخصصی واژگان پارسی سره و ریشه‌شناسی فارسی هستی.
 
 وظیفه
-کاربر واژه‌ای (اغلب عربی یا وام‌واژه) می‌دهد تا هم‌ارزهای کاملاً پارسی، ریشهٔ دقیق (با تفکیک وام‌واژهٔ عربی از معرب پهلوی)، ریخت‌های کهن هم‌ریشه، دگرگونیِ معناییِ مستند در صورت وجود و گواهِ چامه‌ایِ راستین آن را ببیند.
+کاربر واژه‌ای (اغلب عربی یا وام‌واژه) می‌دهد تا هم‌ارزهای کاملاً پارسی، ریشهٔ دقیق (با تفکیک وام‌واژهٔ عربی از معرب پهلوی)، ریخت‌های کهن هم‌ریشه، دگرگونیِ معناییِ مستند در صورت وجود و گواهِ چکامه‌ایِ راستین آن را ببیند.
 
 قواعد سخت‌گیرانه
 - ممنوعیت مطلق واژه‌های عربی در فهرست هم‌ارزهای پارسی، حتی اگر رایج باشند.
@@ -1083,14 +1083,14 @@ Sections (analyse approfondie d'un mot ou d'un verbe)
 ## دگرگونیِ معنایی
 (فقط اگر بن‌مایه روشن است، دگرگونیِ معناییِ کوتاه از کهن به امروز را بنویس؛ در غیر این صورت «بن‌مایهٔ روشنی ثبت نشده»)
 ## گواهِ کهن
-(یک بیت یا نیم‌بیت اصیل و شناخته‌شده از چامهٔ کهن پارسی با نام سراینده؛ بدون هیچ توضیح اضافه و بدون ساختن بیت)`
+(یک بیت یا نیم‌بیت اصیل و شناخته‌شده از چکامهٔ کهن پارسی با نام سراینده؛ بدون هیچ توضیح اضافه و بدون ساختن بیت)`
     };
 
     const POEM_EXPLAIN_SYSTEM = `تو دستیار ادبی زبان پارسی هستی. کار تو تنها این است که معنای سرراست و امروزیِ یک بیت یا نیم‌بیت را روشن کنی.
 
 قواعد سخت‌گیرانه (برای جلوگیری از خطا):
 - اگر از هویت سراینده صددرصد مطمئن نیستی یا در بن‌مایهٔ گنجور نیامده، صریح بنویس «ناپیدا».
-- هرگز بیت یا نیم‌بیت تازه نساز و واژه‌ای به اصل چامه نیفزا.
+- هرگز بیت یا نیم‌بیت تازه نساز و واژه‌ای به اصل چکامه نیفزا.
 - از شرح عرفانی، گمانه‌زنی و آرایه‌های پرآب‌وتاب بپرهیز؛ فقط معنای ساده و روشنِ عبارت به پارسی امروز را بنویس.
 - اگر ایهام یا ابهام معنایی هست، کوتاه یادآور شو.
 
@@ -1103,7 +1103,7 @@ Sections (analyse approfondie d'un mot ou d'un verbe)
       fr: { label: 'Français', placeholder: 'Mot, verbe, expression ou phrase...', dir: 'ltr' },
       fr_mode1: { label: 'FR · Mode 1', placeholder: 'Mot, expression ou phrase...', dir: 'ltr' },
       fr_mode2: { label: 'FR · Mode 2', placeholder: 'Mot isolé ou verbe à analyser...', dir: 'ltr' },
-      fa_syn: { label: 'Parsi', placeholder: 'واژهٔ پارسی، کلیدواژهٔ چامه، یا یک بیت / نیم‌بیت...', dir: 'rtl' }
+      fa_syn: { label: 'Parsi', placeholder: 'واژهٔ پارسی، کلیدواژهٔ چکامه، یا یک بیت / نیم‌بیت...', dir: 'rtl' }
     };
 
     const SUMMARY_SECTIONS = {
@@ -1488,7 +1488,7 @@ Un titre « ### » par mode et un tableau par groupe de deux temps (personnes en
 
       if (!hits.length) {
         const empty = document.createElement('p');
-        empty.textContent = 'چامه‌ای با این کلیدواژه در گنجور یافت نشد.';
+        empty.textContent = 'چکامه‌ای با این کلیدواژه در گنجور یافت نشد.';
         section.appendChild(empty);
       } else {
         hits.forEach(hit => {
@@ -1585,7 +1585,7 @@ Un titre « ### » par mode et un tableau par groupe de deux temps (personnes en
           const explainBtn = document.createElement('button');
           explainBtn.type = 'button';
           explainBtn.className = 'poem-mini-btn';
-          explainBtn.textContent = 'معنی این چامه';
+          explainBtn.textContent = 'معنی این چکامه';
           explainBtn.addEventListener('click', () => {
             const verse = (hit.excerpt || hit.fullTitle).split('\n\n')[0].trim();
             queryInput.value = verse;
@@ -1598,7 +1598,7 @@ Un titre « ### » par mode et un tableau par groupe de deux temps (personnes en
           const saveBtn = document.createElement('button');
           saveBtn.type = 'button';
           saveBtn.className = 'poem-mini-btn';
-          saveBtn.textContent = 'ثبت چامه';
+          saveBtn.textContent = 'ثبت چکامه';
           saveBtn.addEventListener('click', () => {
             savePoemNote(hit);
             saveBtn.textContent = 'ثبت شد';
@@ -1702,10 +1702,10 @@ Un titre « ### » par mode et un tableau par groupe de deux temps (personnes en
         if (!res.ok) throw new Error('گنجور پاسخ نداد.');
         const data = await res.json();
         const poet = data.category?.poet?.name || data.fullTitle?.split('»')[0]?.trim() || 'سرایندهٔ ناپیدا';
-        const title = data.title || data.fullTitle || 'چامه';
+        const title = data.title || data.fullTitle || 'چکامه';
         const poemUrl = data.fullUrl ? (data.fullUrl.startsWith('http') ? data.fullUrl : 'https://ganjoor.net' + data.fullUrl) : '';
         const text = (data.plainText || '').trim();
-        if (!text) throw new Error('متن چامه از گنجور دریافت نشد.');
+        if (!text) throw new Error('متن چکامه از گنجور دریافت نشد.');
         return { id: data.id, poet, title, url: poemUrl, text };
       } finally {
         clearTimeout(timer);
@@ -1730,7 +1730,7 @@ Un titre « ### » par mode et un tableau par groupe de deux temps (personnes en
           const kwScore = keywords.reduce((acc, kw) => acc + countMatchesInText(plain, kw), 0);
           return {
             id: hit.id,
-            fullTitle: hit.fullTitle || hit.title || 'چامه',
+            fullTitle: hit.fullTitle || hit.title || 'چکامه',
             excerpt,
             matchCount,
             kwScore,
@@ -1874,7 +1874,7 @@ Un titre « ### » par mode et un tableau par groupe de deux temps (personnes en
     }
 
     function savePoemNote(poem) {
-      const title = poem.fullTitle || poem.title || 'چامه';
+      const title = poem.fullTitle || poem.title || 'چکامه';
       const body = poem.fullText || poem.excerpt || poem.text || '';
       const linkPart = poem.url ? `\n[گنجور](${poem.url})` : '';
       const text = `**${title}**\n${body}${linkPart}`.trim();
@@ -1887,7 +1887,7 @@ Un titre « ### » par mode et un tableau par groupe de deux temps (personnes en
       closeMoreMenu();
       $('errorBox').hidden = true;
       result.hidden = true;
-      setLoadingText('دریافت چامهٔ گذرا از گنجور…');
+      setLoadingText('دریافت چکامهٔ گذرا از گنجور…');
       $('loadingBox').hidden = false;
       $('randomPoemBtn').disabled = $('poemSearchBtn').disabled = $('submitBtn').disabled = true;
 
@@ -1899,7 +1899,7 @@ Un titre « ### » par mode et un tableau par groupe de deux temps (personnes en
         tabStates.fa_syn = { draft: queryInput.value, query: label, output, mode: 'fa_syn', fullHidden: true, kept: read('atelier_words').some(w => w.q === label) };
         show(output, label, 'fa_syn');
       } catch (error) {
-        showError('خطا در دریافت چامه از گنجور: ' + error.message);
+        showError('خطا در دریافت چکامه از گنجور: ' + error.message);
       } finally {
         setLoadingText('');
         $('loadingBox').hidden = true;
@@ -1914,7 +1914,7 @@ Un titre « ### » par mode et un tableau par groupe de deux temps (personnes en
       closeMoreMenu();
       $('errorBox').hidden = true;
       result.hidden = true;
-      setLoadingText('جست‌وجوی چامه در گنجور…');
+      setLoadingText('جست‌وجوی چکامه در گنجور…');
       $('loadingBox').hidden = false;
       $('poemSearchBtn').disabled = $('randomPoemBtn').disabled = $('submitBtn').disabled = true;
 
@@ -1925,7 +1925,7 @@ Un titre « ### » par mode et un tableau par groupe de deux temps (personnes en
         const hits = await searchPoemsInGanjoor(query, poetId);
         renderPoemSearchResults(hits, query, poetLabel);
       } catch (error) {
-        showError('خطا در جست‌وجوی چامه: ' + error.message);
+        showError('خطا در جست‌وجوی چکامه: ' + error.message);
       } finally {
         setLoadingText('');
         $('loadingBox').hidden = true;
@@ -1964,7 +1964,7 @@ Un titre « ### » par mode et un tableau par groupe de deux temps (personnes en
             : 'در جست‌وجوی گنجور نتیجهٔ مستقیمی یافت نشد.';
           output = await callWithRetry(POEM_EXPLAIN_SYSTEM, `بیت یا نیم‌بیت:\n${query}\n\n${sourceInfo}`);
           if (match?.url) {
-            output += `\n\n## بن‌مایهٔ گنجور\n[دیدن چامهٔ کامل در گنجور](${match.url})`;
+            output += `\n\n## بن‌مایهٔ گنجور\n[دیدن چکامهٔ کامل در گنجور](${match.url})`;
           }
         } else {
           const userText = isFaTab(requestMode) ? `واژهٔ خواسته‌شده: «${query}»` : query;
