@@ -55,7 +55,6 @@
         --line: rgba(213, 207, 196, 0.07);
         --muted: #B68442;
         --muted-soft: rgba(110, 150, 116, 0.2);
-        --slate: #6E9674;
         --shadow: rgba(0, 0, 0, 0.45);
         --backdrop: rgba(0, 0, 0, 0.7);
         --glass: rgba(26, 26, 26, 0.88);
@@ -828,21 +827,75 @@
     }
     .bot .tools { display: flex; gap: 6px; margin-top: 8px; flex-wrap: wrap; }
 
-    .thread { display: flex; align-items: center; gap: 8px; margin-bottom: 6px; padding: 4px 6px; border-bottom: 1px solid var(--line); }
-    .thread button { background: none; border: none; padding: 7px 8px; font-size: 0.8rem; flex-shrink: 0; }
+    #threads { display: flex; flex-direction: column; gap: 8px; margin-top: 12px; }
+    .thread {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 12px 14px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      transition: background-color 160ms var(--ease), border-color 160ms var(--ease);
+    }
+    .thread:hover { background: var(--surface-elevated); }
     .thread .open {
       flex: 1 1 auto;
       min-width: 0;
       display: flex;
-      align-items: center;
-      gap: 8px;
+      flex-direction: column;
+      gap: 4px;
+      padding: 0;
+      background: none;
+      border: none;
       text-align: start;
+    }
+    .thread .t-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      width: 100%;
+    }
+    .thread .open strong {
+      color: var(--text);
+      font-size: 0.9rem;
+      font-weight: 700;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      min-width: 0;
+    }
+    .thread .open .t-date {
+      flex-shrink: 0;
+      font-size: 0.72rem;
+      font-weight: 600;
+      color: var(--slate);
+      direction: ltr;
+    }
+    .thread .open .t-preview {
+      width: 100%;
+      font-size: 0.82rem;
       color: var(--text-soft);
       overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
     }
-    .thread .open strong { color: var(--text); flex-shrink: 0; max-width: 36%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-    .thread .open .t-date { flex-shrink: 0; font-size: 0.74rem; color: var(--slate); }
-    .thread .open .t-preview { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .thread .t-del {
+      flex-shrink: 0;
+      padding: 6px 10px;
+      background: none;
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      font-size: 0.74rem;
+      font-weight: 600;
+      color: var(--error-text);
+    }
+    .thread .t-del:hover {
+      background: var(--error-bg);
+      border-color: var(--error-border);
+    }
 
     #writeForm > textarea, #writeMore > textarea { border-color: transparent; }
     .note { padding: 10px 0; border-bottom: 1px solid var(--line); font-size: 0.9rem; }
@@ -1228,7 +1281,7 @@ Sections (analyse approfondie d'un mot ou d'un verbe)
     const tabBucket = m => (isFaTab(m) ? 'fa_syn' : 'fr');
     const isPoemQuery = q => /\n/.test(q) || q.trim().split(/\s+/).length >= 4;
 
-    function shortPreview(text, maxWords = 3) {
+    function shortPreview(text, maxWords = 5) {
       const words = String(text || '').replace(/\s+/g, ' ').trim().split(' ').filter(Boolean);
       return words.slice(0, maxWords).join(' ');
     }
@@ -2305,26 +2358,33 @@ Puis ajoute la section « ## Corrections », uniquement sur son dernier message 
         const open = document.createElement('button');
         open.type = 'button';
         open.className = 'open';
-        open.dir = 'auto';
+
+        const head = document.createElement('div');
+        head.className = 't-head';
 
         const titleEl = document.createElement('strong');
-        titleEl.textContent = shortPreview(t.name, 3) || 'گفتگو';
+        titleEl.dir = 'auto';
+        titleEl.textContent = shortPreview(t.name, 4) || 'گفتگو';
 
         const dateEl = document.createElement('span');
         dateEl.className = 't-date';
         dateEl.textContent = new Date(t.date).toLocaleDateString('fr-FR', { day: '2-digit', month: '2-digit' });
 
+        head.append(titleEl, dateEl);
+
         let last = '';
         try { last = JSON.parse(t.history.at(-1).parts[0].text).message || ''; } catch {}
         const previewEl = document.createElement('span');
         previewEl.className = 't-preview';
-        previewEl.textContent = shortPreview(last, 3);
+        previewEl.dir = 'auto';
+        previewEl.textContent = shortPreview(last, 7) || '—';
 
-        open.append(titleEl, dateEl, previewEl);
+        open.append(head, previewEl);
         open.onclick = () => openThread(t);
 
         const del = document.createElement('button');
         del.type = 'button';
+        del.className = 't-del';
         del.textContent = 'Supprimer';
         del.onclick = () => {
           if (busy() || !confirm(`Supprimer la conversation « ${t.name} » ?`)) return;
