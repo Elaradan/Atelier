@@ -154,6 +154,10 @@
       outline: none;
       transition: background-color 180ms var(--ease), border-color 180ms var(--ease);
     }
+    body.parsi-mode #queryInput {
+      min-height: 176px;
+      padding-bottom: 84px;
+    }
     textarea:focus { background: var(--surface-elevated); border-color: var(--text); }
     textarea::placeholder { color: var(--text-soft); opacity: 0.85; }
 
@@ -164,7 +168,7 @@
     .poem-btn:disabled { opacity: 0.4; }
     .poem-poet {
       height: 28px;
-      max-width: 138px;
+      max-width: 126px;
       padding: 0 9px;
       background: var(--bg);
       border: 1px solid var(--border);
@@ -378,8 +382,16 @@
       gap: 6px;
     }
     .poem-hit:last-child { border-bottom: none; }
-    .poem-hit-head { font-weight: 700; font-size: 0.92rem; color: var(--text); }
-    .poem-hit-excerpt { font-size: 0.9rem; color: var(--text-soft); white-space: pre-line; }
+    .poem-hit-head { font-weight: 700; font-size: 0.92rem; color: var(--text); display: flex; justify-content: space-between; gap: 8px; align-items: baseline; flex-wrap: wrap; }
+    .poem-hit-count { font-size: 0.75rem; font-weight: 600; color: var(--slate); }
+    .poem-hit-excerpt { font-size: 0.92rem; color: var(--text-soft); white-space: pre-line; }
+    .poem-hit-excerpt mark, .poem-full-box mark {
+      background: var(--muted-soft);
+      color: var(--text);
+      padding: 1px 4px;
+      border-radius: 5px;
+      font-weight: 700;
+    }
     .poem-hit-actions { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
     .poem-mini-btn {
       padding: 4px 10px;
@@ -399,6 +411,24 @@
       white-space: pre-line;
       font-size: 0.92rem;
     }
+    .poem-full-line.hit-line {
+      background: var(--muted-soft);
+      border-radius: 6px;
+      padding: 2px 6px;
+      margin: 2px 0;
+    }
+
+    .notes-filter { display: flex; gap: 6px; margin-bottom: 10px; }
+    .notes-filter button {
+      padding: 5px 11px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      font-size: 0.76rem;
+      font-weight: 600;
+      color: var(--text-soft);
+    }
+    .notes-filter button.on { background: var(--text); color: var(--bg); border-color: var(--text); }
 
     .result-card table {
       display: block;
@@ -812,11 +842,11 @@
         <textarea id="queryInput"></textarea>
         <div class="input-actions">
           <button class="clear-btn" id="clearBtn" type="button">Effacer</button>
-          <select class="poem-poet" id="poemPoetSelect" aria-label="شاعر گنجور" hidden>
-            <option value="">همه شاعران</option>
+          <select class="poem-poet" id="poemPoetSelect" aria-label="سراینده گنجور" hidden>
+            <option value="">همه سرایندگان</option>
           </select>
-          <button class="poem-btn" id="poemSearchBtn" type="button" hidden>جست‌وجوی شعر</button>
-          <button class="poem-btn" id="randomPoemBtn" type="button" hidden>شعر تصادفی</button>
+          <button class="poem-btn" id="poemSearchBtn" type="button" hidden>جست‌وجوی چامه</button>
+          <button class="poem-btn" id="randomPoemBtn" type="button" hidden>چامهٔ گذرا</button>
           <button class="submit-btn" id="submitBtn" type="button">Rechercher</button>
         </div>
       </div>
@@ -919,6 +949,11 @@
       <div class="modal-head">
         <h2>Carnet</h2>
         <button type="button" class="pill main" id="reviewBtn">Réviser</button>
+      </div>
+      <div class="notes-filter" id="notesFilter">
+        <button type="button" class="on" data-nf="all">همه</button>
+        <button type="button" data-nf="poem">چامه‌ها</button>
+        <button type="button" data-nf="talk">گفتگو</button>
       </div>
       <div id="notesBody"></div>
       <div class="modal-actions"><button type="button" class="primary close">Fermer</button></div>
@@ -1028,47 +1063,47 @@ Sections (analyse approfondie d'un mot ou d'un verbe)
       fa_syn: `تو یک دستیار تخصصی واژگان پارسی سره و ریشه‌شناسی فارسی هستی.
 
 وظیفه
-کاربر واژه‌ای (اغلب عربی یا وام‌واژه) می‌دهد تا معادل‌های کاملاً پارسی، ریشهٔ دقیق (با تفکیک وام‌واژه عربی از معرب پهلوی)، صورت‌های کهن هم‌ریشه، تغییر معناییِ مستند در صورت وجود و شاهد شعری واقعی آن را ببیند.
+کاربر واژه‌ای (اغلب عربی یا وام‌واژه) می‌دهد تا هم‌ارزهای کاملاً پارسی، ریشهٔ دقیق (با تفکیک وام‌واژهٔ عربی از معرب پهلوی)، ریخت‌های کهن هم‌ریشه، دگرگونیِ معناییِ مستند در صورت وجود و گواهِ چامه‌ایِ راستین آن را ببیند.
 
 قواعد سخت‌گیرانه
-- ممنوعیت مطلق واژه‌های عربی در فهرست معادل‌های پارسی، حتی اگر رایج باشند (مانند کتاب، نامه، جلد، صفحه، متن، مقاله، کلمه، معنا).
+- ممنوعیت مطلق واژه‌های عربی در فهرست هم‌ارزهای پارسی، حتی اگر رایج باشند.
 - فقط واژه‌های موجود و مستند پارسی را بنویس. هرگز واژه نساز.
-- کنار هر معادل، در پرانتز بنویس: رایج، ادبی یا کهن.
-- اگر معادل پارسی مناسبی وجود ندارد، همین را در یک خط بگو.
-- هرگز بیت یا مصرع نساز؛ در بخش «شاهدِ کهن» فقط بیت یا مصرع کاملاً اصیل و شناخته‌شده بیاور. اگر مطمئن نیستی، فقط بنویس «شاهدِ مطمئن یافت نشد».
-- توضیح اضافه، مقدمه، نتیجه‌گیری یا پرسش ننویس.
+- کنار هر هم‌ارز، در پرانتز بنویس: رایج، ادبی یا کهن.
+- اگر هم‌ارز پارسی مناسبی وجود ندارد، همین را در یک خط بگو.
+- هرگز بیت یا نیم‌بیت نساز؛ در بخش «گواهِ کهن» فقط بیت یا نیم‌بیت کاملاً اصیل و شناخته‌شده بیاور. اگر مطمئن نیستی، فقط بنویس «گواهِ مطمئن یافت نشد».
+- توضیح اضافه، دیباچه، فرجام یا پرسش ننویس.
 
 ساختار خروجی (Markdown با تیترهای دقیق «## »):
-برای هر معنای واژه یک تیتر «## » کوتاه (حداکثر ۳ واژه) و زیر آن فهرست معادل‌های پارسی سره.
+برای هر معنای واژه یک تیتر «## » کوتاه (حداکثر ۳ واژه) و زیر آن فهرست هم‌ارزهای پارسی سره.
 سپس این بخش‌ها را به‌ترتیب بیاور:
 ## ریشه‌شناسیِ کوتاه
 (یک خط دقیق دربارهٔ خاستگاه واژه: صریحاً مشخص کن «وام‌واژهٔ عربی»، «معرب از پهلوی»، «پارسی» یا وام‌واژهٔ دیگر)
-## صورت‌های کهنِ هم‌ریشه
-(فقط شکل‌های مستندِ همان ریشه در متون کهن؛ اگر ندارد، در یک خط بگو «مورد شاخصی ثبت نشده»)
-## تغییرِ معنایی
-(فقط اگر منبع روشن است، تغییر معناییِ کوتاه از کهن به امروز را بنویس؛ در غیر این صورت «منبع روشنی ثبت نشده»)
-## شاهدِ کهن
-(یک بیت یا مصرع اصیل و شناخته‌شده از شعر کلاسیک فارسی با نام شاعر؛ بدون هیچ توضیح اضافی و بدون ساختن بیت)`
+## ریخت‌های کهنِ هم‌ریشه
+(فقط شکل‌های مستندِ همان ریشه در نوشته‌های کهن؛ اگر ندارد، در یک خط بگو «مورد شاخصی ثبت نشده»)
+## دگرگونیِ معنایی
+(فقط اگر بن‌مایه روشن است، دگرگونیِ معناییِ کوتاه از کهن به امروز را بنویس؛ در غیر این صورت «بن‌مایهٔ روشنی ثبت نشده»)
+## گواهِ کهن
+(یک بیت یا نیم‌بیت اصیل و شناخته‌شده از چامهٔ کهن پارسی با نام سراینده؛ بدون هیچ توضیح اضافه و بدون ساختن بیت)`
     };
 
-    const POEM_EXPLAIN_SYSTEM = `تو دستیار ادبی زبان فارسی هستی. وظیفه‌ات تنها این است که معنیِ سرراست و امروزیِ یک بیت یا مصراع را توضیح دهی.
+    const POEM_EXPLAIN_SYSTEM = `تو دستیار ادبی زبان پارسی هستی. کار تو تنها این است که معنای سرراست و امروزیِ یک بیت یا نیم‌بیت را روشن کنی.
 
 قواعد سخت‌گیرانه (برای جلوگیری از خطا):
-- اگر از هویت شاعر صددرصد مطمئن نیستی یا در منبع گنجور نیامده، صریح بنویس «نامشخص».
-- هرگز بیت یا مصراع جدید نساز و کلمه‌ای به اصل شعر اضافه نکن.
-- از شرح عرفانی، حدس و تفسیرِ پرآب‌وتاب خودداری کن؛ فقط معنیِ ساده و روشنِ عبارت به فارسی امروز را بنویس.
-- اگر ایهام یا ابهام معنایی وجود دارد، کوتاه اشاره کن.
+- اگر از هویت سراینده صددرصد مطمئن نیستی یا در بن‌مایهٔ گنجور نیامده، صریح بنویس «ناپیدا».
+- هرگز بیت یا نیم‌بیت تازه نساز و واژه‌ای به اصل چامه نیفزا.
+- از شرح عرفانی، گمانه‌زنی و آرایه‌های پرآب‌وتاب بپرهیز؛ فقط معنای ساده و روشنِ عبارت به پارسی امروز را بنویس.
+- اگر ایهام یا ابهام معنایی هست، کوتاه یادآور شو.
 
 ساختار خروجی (Markdown):
-## شاعر و منبع
-## معنیِ امروزی
+## سراینده و بن‌مایه
+## معنای امروزی
 ## نکته‌های کوتاه`;
 
     const MODES = {
       fr: { label: 'Français', placeholder: 'Mot, verbe, expression ou phrase...', dir: 'ltr' },
       fr_mode1: { label: 'FR · Mode 1', placeholder: 'Mot, expression ou phrase...', dir: 'ltr' },
       fr_mode2: { label: 'FR · Mode 2', placeholder: 'Mot isolé ou verbe à analyser...', dir: 'ltr' },
-      fa_syn: { label: 'Parsi', placeholder: 'واژه فارسی، کلیدواژهٔ شعر، یا یک بیت / مصراع...', dir: 'rtl' }
+      fa_syn: { label: 'Parsi', placeholder: 'واژهٔ پارسی، کلیدواژهٔ چامه، یا یک بیت / نیم‌بیت...', dir: 'rtl' }
     };
 
     const SUMMARY_SECTIONS = {
@@ -1095,7 +1130,7 @@ Sections (analyse approfondie d'un mot ou d'un verbe)
     let focusMode = false;
     let activeSpeechId = null;
     let poetsLoaded = false;
-    let lastPoemHits = [];
+    let notesFilter = 'all';
 
     const LABELS = { gemini: 'Gemini', groq: 'Groq', openrouter: 'OpenRouter', auto: 'Auto' };
     const FALLBACK_ORDER = ['groq', 'openrouter'];
@@ -1148,6 +1183,72 @@ Sections (analyse approfondie d'un mot ou d'un verbe)
     const isFaTab = m => m === 'fa_syn';
     const tabBucket = m => (isFaTab(m) ? 'fa_syn' : 'fr');
     const isPoemQuery = q => /\n/.test(q) || q.trim().split(/\s+/).length >= 4;
+
+    function normalizeFa(text) {
+      return String(text || '')
+        .replace(/[\u200c\u200f\u200e\u064b-\u065f\u0670]/g, ' ')
+        .replace(/[يی]/g, 'ی')
+        .replace(/[كک]/g, 'ک')
+        .replace(/\s+/g, ' ')
+        .trim();
+    }
+
+    function buildFaTermRegex(term) {
+      const tokens = normalizeFa(term).split(' ').filter(Boolean);
+      if (!tokens.length) return null;
+      const charClass = ch => {
+        if (ch === 'ی' || ch === 'ي') return '[یي]';
+        if (ch === 'ک' || ch === 'ك') return '[کك]';
+        return ch.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+      };
+      const wordPattern = tok => [...tok].map(charClass).join('[\\u200c\\u064b-\\u065f\\u0670]*');
+      if (tokens.length === 1) return new RegExp(wordPattern(tokens[0]), 'gi');
+      return new RegExp(tokens.map(wordPattern).join('[\\s\\u200c]+'), 'gi');
+    }
+
+    function highlightFaText(text, term) {
+      const frag = document.createDocumentFragment();
+      const raw = String(text || '');
+      const rx = buildFaTermRegex(term);
+      if (!rx) { frag.appendChild(document.createTextNode(raw)); return frag; }
+      let last = 0;
+      let match;
+      while ((match = rx.exec(raw)) !== null) {
+        if (match.index > last) frag.appendChild(document.createTextNode(raw.slice(last, match.index)));
+        const mark = document.createElement('mark');
+        mark.textContent = match[0];
+        frag.appendChild(mark);
+        last = match.index + match[0].length;
+        if (match[0].length === 0) rx.lastIndex++;
+      }
+      if (last < raw.length) frag.appendChild(document.createTextNode(raw.slice(last)));
+      return frag;
+    }
+
+    function extractCouplets(lines) {
+      const couplets = [];
+      for (let i = 0; i < lines.length; i += 2) {
+        couplets.push(lines[i + 1] ? `${lines[i]}\n${lines[i + 1]}` : lines[i]);
+      }
+      return couplets;
+    }
+
+    function countMatchesInText(text, term) {
+      const rx = buildFaTermRegex(term);
+      if (!rx) return 0;
+      const matches = String(text || '').match(rx);
+      return matches ? matches.length : 0;
+    }
+
+    function extractMatchingExcerpt(plainText, term) {
+      const lines = String(plainText || '').split(/\r?\n/).map(l => l.trim()).filter(Boolean);
+      if (!lines.length) return '';
+      const couplets = extractCouplets(lines);
+      const rx = buildFaTermRegex(term);
+      const matched = rx ? couplets.filter(c => rx.test(c)) : [];
+      if (matched.length) return matched.slice(0, 2).join('\n\n');
+      return couplets.slice(0, 1).join('\n');
+    }
 
     function updateApiDot() {
       $('apiDot').classList.toggle('ready', Boolean(getActiveKey()));
@@ -1220,9 +1321,12 @@ Un titre « ### » par mode et un tableau par groupe de deux temps (personnes en
       setLoadingText('');
       queryInput.value = state.draft;
       const isFa = bucket === 'fa_syn';
+      document.body.classList.toggle('parsi-mode', isFa);
       $('poemPoetSelect').hidden = !isFa;
       $('poemSearchBtn').hidden = !isFa;
       $('randomPoemBtn').hidden = !isFa;
+      $('clearBtn').textContent = isFa ? 'پاک کردن' : 'Effacer';
+      $('submitBtn').textContent = isFa ? 'جست‌وجوی واژه' : 'Rechercher';
       if (isFa) loadPoetsOnce();
       renderHistory();
       updateClearVisibility();
@@ -1240,7 +1344,7 @@ Un titre « ### » par mode et un tableau par groupe de deux temps (personnes en
       render(state.output, state.query, state.mode);
       current = { q: state.query, mode: state.mode, out: state.output };
       $('fullBtn').hidden = state.fullHidden;
-      $('keepBtn').textContent = state.kept ? 'Gardé' : 'Garder';
+      $('keepBtn').textContent = state.kept ? (isFa ? 'نگه‌داشته‌شده' : 'Gardé') : (isFa ? 'نگه‌داشتن' : 'Garder');
       $('focusBtn').hidden = false;
     }
 
@@ -1373,9 +1477,8 @@ Un titre « ### » par mode et un tableau par groupe de deux temps (personnes en
     }
 
     function renderPoemSearchResults(hits, query, poetLabel) {
-      lastPoemHits = hits;
       lastQuery = query;
-      lastOutput = hits.map((h, i) => `${i + 1}. ${h.fullTitle}\n${h.excerpt}\n${h.url}`).join('\n\n');
+      lastOutput = hits.map((h, i) => `${i + 1}. ${h.fullTitle}\n${h.excerpt}`).join('\n\n');
       resultCard.dir = 'rtl';
       resultCard.replaceChildren();
       const section = document.createElement('section');
@@ -1385,47 +1488,76 @@ Un titre « ### » par mode et un tableau par groupe de deux temps (personnes en
 
       if (!hits.length) {
         const empty = document.createElement('p');
-        empty.textContent = 'شعری با این کلیدواژه در گنجور یافت نشد.';
+        empty.textContent = 'چامه‌ای با این کلیدواژه در گنجور یافت نشد.';
         section.appendChild(empty);
       } else {
-        hits.forEach((hit, idx) => {
+        hits.forEach(hit => {
           const item = document.createElement('div');
           item.className = 'poem-hit';
 
           const head = document.createElement('div');
           head.className = 'poem-hit-head';
-          head.textContent = hit.fullTitle;
+          const titleSpan = document.createElement('span');
+          titleSpan.textContent = hit.fullTitle;
+          head.appendChild(titleSpan);
+          if (hit.matchCount > 0) {
+            const countSpan = document.createElement('span');
+            countSpan.className = 'poem-hit-count';
+            countSpan.textContent = `${hit.matchCount} بار`;
+            head.appendChild(countSpan);
+          }
           item.appendChild(head);
 
           if (hit.excerpt) {
             const excerpt = document.createElement('div');
             excerpt.className = 'poem-hit-excerpt';
-            excerpt.textContent = hit.excerpt;
+            excerpt.appendChild(highlightFaText(hit.excerpt, query));
             item.appendChild(excerpt);
           }
 
           const actions = document.createElement('div');
           actions.className = 'poem-hit-actions';
 
+          const box = document.createElement('div');
+          box.className = 'poem-full-box';
+          box.hidden = true;
+
           if (hit.id) {
             const fullBtn = document.createElement('button');
             fullBtn.type = 'button';
             fullBtn.className = 'poem-mini-btn';
             fullBtn.textContent = 'متن کامل';
-            const box = document.createElement('div');
-            box.className = 'poem-full-box';
-            box.hidden = true;
             fullBtn.addEventListener('click', async () => {
               if (!box.hidden) { box.hidden = true; return; }
-              if (box.dataset.loaded) { box.hidden = false; return; }
+              if (box.dataset.loaded) {
+                box.hidden = false;
+                const firstHit = box.querySelector('.hit-line');
+                if (firstHit) firstHit.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                return;
+              }
               fullBtn.disabled = true;
               fullBtn.textContent = 'دریافت…';
               try {
                 const full = await fetchGanjoorPoemById(hit.id);
-                box.textContent = full.text || hit.excerpt || 'متن یافت نشد.';
+                const lines = (full.text || hit.excerpt || 'متن یافت نشد.').split('\n');
+                const rx = buildFaTermRegex(query);
+                box.replaceChildren();
+                let firstHitEl = null;
+                lines.forEach(line => {
+                  const lineEl = document.createElement('div');
+                  lineEl.className = 'poem-full-line';
+                  const isHit = rx ? rx.test(line) : false;
+                  if (isHit) {
+                    lineEl.classList.add('hit-line');
+                    if (!firstHitEl) firstHitEl = lineEl;
+                  }
+                  lineEl.appendChild(highlightFaText(line, query));
+                  box.appendChild(lineEl);
+                });
                 box.dataset.loaded = '1';
                 box.hidden = false;
-                hit.fullText = box.textContent;
+                hit.fullText = full.text;
+                if (firstHitEl) firstHitEl.scrollIntoView({ behavior: 'smooth', block: 'center' });
               } catch (err) {
                 box.textContent = 'خطا در دریافت متن کامل: ' + err.message;
                 box.hidden = false;
@@ -1434,13 +1566,39 @@ Un titre « ### » par mode et un tableau par groupe de deux temps (personnes en
                 fullBtn.disabled = false;
               }
             });
-            actions.append(fullBtn, box);
+            actions.appendChild(fullBtn);
           }
+
+          const copyVerseBtn = document.createElement('button');
+          copyVerseBtn.type = 'button';
+          copyVerseBtn.className = 'poem-mini-btn';
+          copyVerseBtn.textContent = 'کپی بیت';
+          copyVerseBtn.addEventListener('click', async () => {
+            const poetName = hit.fullTitle.split('»')[0].trim();
+            const verseText = `${hit.excerpt || hit.fullText || ''}\n— ${poetName}`.trim();
+            try { await navigator.clipboard.writeText(verseText); copyVerseBtn.textContent = 'کپی شد'; }
+            catch { copyVerseBtn.textContent = 'خطا'; }
+            setTimeout(() => { copyVerseBtn.textContent = 'کپی بیت'; }, 1200);
+          });
+          actions.appendChild(copyVerseBtn);
+
+          const explainBtn = document.createElement('button');
+          explainBtn.type = 'button';
+          explainBtn.className = 'poem-mini-btn';
+          explainBtn.textContent = 'معنی این چامه';
+          explainBtn.addEventListener('click', () => {
+            const verse = (hit.excerpt || hit.fullTitle).split('\n\n')[0].trim();
+            queryInput.value = verse;
+            tabStates.fa_syn.draft = verse;
+            updateClearVisibility();
+            search();
+          });
+          actions.appendChild(explainBtn);
 
           const saveBtn = document.createElement('button');
           saveBtn.type = 'button';
           saveBtn.className = 'poem-mini-btn';
-          saveBtn.textContent = 'ثبت شعر';
+          saveBtn.textContent = 'ثبت چامه';
           saveBtn.addEventListener('click', () => {
             savePoemNote(hit);
             saveBtn.textContent = 'ثبت شد';
@@ -1456,7 +1614,7 @@ Un titre « ### » par mode et un tableau par groupe de deux temps (personnes en
             actions.appendChild(link);
           }
 
-          item.appendChild(actions);
+          item.append(actions, box);
           section.appendChild(item);
         });
       }
@@ -1543,11 +1701,11 @@ Un titre « ### » par mode et un tableau par groupe de deux temps (personnes en
         const res = await fetch(url, { signal: controller.signal });
         if (!res.ok) throw new Error('گنجور پاسخ نداد.');
         const data = await res.json();
-        const poet = data.category?.poet?.name || data.fullTitle?.split('»')[0]?.trim() || 'شاعر نامشخص';
-        const title = data.title || data.fullTitle || 'شعر';
+        const poet = data.category?.poet?.name || data.fullTitle?.split('»')[0]?.trim() || 'سرایندهٔ ناپیدا';
+        const title = data.title || data.fullTitle || 'چامه';
         const poemUrl = data.fullUrl ? (data.fullUrl.startsWith('http') ? data.fullUrl : 'https://ganjoor.net' + data.fullUrl) : '';
         const text = (data.plainText || '').trim();
-        if (!text) throw new Error('متن شعر از گنجور دریافت نشد.');
+        if (!text) throw new Error('متن چامه از گنجور دریافت نشد.');
         return { id: data.id, poet, title, url: poemUrl, text };
       } finally {
         clearTimeout(timer);
@@ -1564,12 +1722,22 @@ Un titre « ### » par mode et un tableau par groupe de deux temps (personnes en
         if (!res.ok) throw new Error('جست‌وجو در گنجور ناموفق بود.');
         const list = await res.json();
         if (!Array.isArray(list)) return [];
-        return list.map(hit => ({
-          id: hit.id,
-          fullTitle: hit.fullTitle || hit.title || 'شعر',
-          excerpt: (hit.plainText || '').trim().slice(0, 260),
-          url: hit.fullUrl ? (hit.fullUrl.startsWith('http') ? hit.fullUrl : 'https://ganjoor.net' + hit.fullUrl) : ''
-        }));
+        const keywords = normalizeFa(term).split(' ').filter(Boolean);
+        const mapped = list.map(hit => {
+          const plain = (hit.plainText || '').trim();
+          const excerpt = extractMatchingExcerpt(plain, term);
+          const matchCount = countMatchesInText(plain, term);
+          const kwScore = keywords.reduce((acc, kw) => acc + countMatchesInText(plain, kw), 0);
+          return {
+            id: hit.id,
+            fullTitle: hit.fullTitle || hit.title || 'چامه',
+            excerpt,
+            matchCount,
+            kwScore,
+            url: hit.fullUrl ? (hit.fullUrl.startsWith('http') ? hit.fullUrl : 'https://ganjoor.net' + hit.fullUrl) : ''
+          };
+        });
+        return mapped.sort((a, b) => (b.matchCount - a.matchCount) || (b.kwScore - a.kwScore));
       } finally {
         clearTimeout(timer);
       }
@@ -1706,7 +1874,7 @@ Un titre « ### » par mode et un tableau par groupe de deux temps (personnes en
     }
 
     function savePoemNote(poem) {
-      const title = poem.fullTitle || poem.title || 'شعر';
+      const title = poem.fullTitle || poem.title || 'چامه';
       const body = poem.fullText || poem.excerpt || poem.text || '';
       const linkPart = poem.url ? `\n[گنجور](${poem.url})` : '';
       const text = `**${title}**\n${body}${linkPart}`.trim();
@@ -1719,19 +1887,19 @@ Un titre « ### » par mode et un tableau par groupe de deux temps (personnes en
       closeMoreMenu();
       $('errorBox').hidden = true;
       result.hidden = true;
-      setLoadingText('دریافت شعر تصادفی از گنجور…');
+      setLoadingText('دریافت چامهٔ گذرا از گنجور…');
       $('loadingBox').hidden = false;
       $('randomPoemBtn').disabled = $('poemSearchBtn').disabled = $('submitBtn').disabled = true;
 
       try {
         const poem = await fetchGanjoorRandom();
-        const linkLine = poem.url ? `\n\n[مشاهده در گنجور](${poem.url})` : '';
+        const linkLine = poem.url ? `\n\n[دیدن در گنجور](${poem.url})` : '';
         const output = `## ${poem.poet}\n${poem.text}${linkLine}`;
         const label = poem.title.slice(0, 32);
         tabStates.fa_syn = { draft: queryInput.value, query: label, output, mode: 'fa_syn', fullHidden: true, kept: read('atelier_words').some(w => w.q === label) };
         show(output, label, 'fa_syn');
       } catch (error) {
-        showError('خطا در دریافت شعر از گنجور: ' + error.message);
+        showError('خطا در دریافت چامه از گنجور: ' + error.message);
       } finally {
         setLoadingText('');
         $('loadingBox').hidden = true;
@@ -1746,7 +1914,7 @@ Un titre « ### » par mode et un tableau par groupe de deux temps (personnes en
       closeMoreMenu();
       $('errorBox').hidden = true;
       result.hidden = true;
-      setLoadingText('جست‌وجوی شعر در گنجور…');
+      setLoadingText('جست‌وجوی چامه در گنجور…');
       $('loadingBox').hidden = false;
       $('poemSearchBtn').disabled = $('randomPoemBtn').disabled = $('submitBtn').disabled = true;
 
@@ -1757,7 +1925,7 @@ Un titre « ### » par mode et un tableau par groupe de deux temps (personnes en
         const hits = await searchPoemsInGanjoor(query, poetId);
         renderPoemSearchResults(hits, query, poetLabel);
       } catch (error) {
-        showError('خطا در جست‌وجوی شعر: ' + error.message);
+        showError('خطا در جست‌وجوی چامه: ' + error.message);
       } finally {
         setLoadingText('');
         $('loadingBox').hidden = true;
@@ -1792,14 +1960,14 @@ Un titre « ### » par mode et un tableau par groupe de deux temps (personnes en
           setLoadingText('جست‌وجو در گنجور…');
           const match = await findPoemInGanjoor(query);
           const sourceInfo = match
-            ? `یافته در گنجور: ${match.title}\nمتن مرجع: ${match.excerpt}`
+            ? `یافته در گنجور: ${match.title}\nمتن بن‌مایه: ${match.excerpt}`
             : 'در جست‌وجوی گنجور نتیجهٔ مستقیمی یافت نشد.';
-          output = await callWithRetry(POEM_EXPLAIN_SYSTEM, `بیت یا مصراع:\n${query}\n\n${sourceInfo}`);
+          output = await callWithRetry(POEM_EXPLAIN_SYSTEM, `بیت یا نیم‌بیت:\n${query}\n\n${sourceInfo}`);
           if (match?.url) {
-            output += `\n\n## مرجع گنجور\n[مشاهده شعر کامل در گنجور](${match.url})`;
+            output += `\n\n## بن‌مایهٔ گنجور\n[دیدن چامهٔ کامل در گنجور](${match.url})`;
           }
         } else {
-          const userText = isFaTab(requestMode) ? `واژه مورد نظر: «${query}»` : query;
+          const userText = isFaTab(requestMode) ? `واژهٔ خواسته‌شده: «${query}»` : query;
           output = await callWithRetry(PROMPTS[requestMode], userText);
         }
         const verb = !isFaTab(requestMode) && output.match(/^\W*VERBE\s*:\s*(.+?)\W*$/m)?.[1];
@@ -2308,11 +2476,14 @@ Puis ajoute la section « ## Corrections », uniquement sur son dernier message 
 
     function saveCorrection(output) {
       const text = (output.split(/^##\s*Corrections.*$/m)[1] || '').trim();
-      if (text && !/Aucune faute/i.test(text)) storeNotes([{ id: Date.now(), text }, ...loadNotes()]);
+      if (text && !/Aucune faute/i.test(text)) storeNotes([{ id: Date.now(), type: 'talk', text }, ...loadNotes()]);
     }
 
     function renderNotes() {
-      const notes = loadNotes();
+      const allNotes = loadNotes();
+      const notes = notesFilter === 'all'
+        ? allNotes
+        : allNotes.filter(n => (n.type || 'talk') === notesFilter);
       $('notesBody').replaceChildren(...notes.map(note => {
         const item = document.createElement('div');
         item.className = 'note';
@@ -2322,13 +2493,20 @@ Puis ajoute la section « ## Corrections », uniquement sur son dernier message 
         content.innerHTML = html;
         content.querySelectorAll('a').forEach(a => { a.target = '_blank'; a.rel = 'noopener noreferrer'; });
         item.appendChild(content);
-        tool(item, 'Supprimer', () => { storeNotes(loadNotes().filter(n => n.id !== note.id)); renderNotes(); });
+        tool(item, 'پاک کردن', () => { storeNotes(loadNotes().filter(n => n.id !== note.id)); renderNotes(); });
         item.lastChild.classList.add('link');
         return item;
       }));
-      if (!notes.length) $('notesBody').textContent = 'Les corrections de « Parler » apparaîtront ici.';
-      renderWords();
+      if (!notes.length) $('notesBody').textContent = 'در این بخش یادداشتی نیست.';
+      if (notesFilter === 'all') renderWords();
     }
+    $('notesFilter').addEventListener('click', e => {
+      const btn = e.target.closest('button[data-nf]');
+      if (!btn) return;
+      notesFilter = btn.dataset.nf;
+      $('notesFilter').querySelectorAll('button').forEach(b => b.classList.toggle('on', b === btn));
+      renderNotes();
+    });
     $('notesBtn').onclick = () => { renderNotes(); $('notesModal').hidden = false; };
 
     $('backupBtn').onclick = async () => {
@@ -2380,12 +2558,13 @@ Puis ajoute la section « ## Corrections », uniquement sur son dernier message 
       $('loadingBox').hidden = true;
       setLoadingText('');
       $('fullBtn').hidden = fullHidden;
-      $('keepBtn').textContent = isKept ? 'Gardé' : 'Garder';
+      $('keepBtn').textContent = isKept ? (bucket === 'fa_syn' ? 'نگه‌داشته‌شده' : 'Gardé') : (bucket === 'fa_syn' ? 'نگه‌داشتن' : 'Garder');
       $('focusBtn').hidden = false;
     }
 
     function renderHistory() {
       const bucket = tabBucket(mode);
+      const isFa = bucket === 'fa_syn';
       const entries = read('atelier_history').filter(h => tabBucket(h.mode || 'fr') === bucket);
       const chip = (label, action) => {
         const b = document.createElement('button');
@@ -2404,12 +2583,12 @@ Puis ajoute la section « ## Corrections », uniquement sur son dernier message 
         show(h.out, h.q, targetMode);
       }));
       if (entries.length) {
-        items.push(chip('Vider', () => {
+        items.push(chip(isFa ? 'پاک کردن' : 'Vider', () => {
           write('atelier_history', read('atelier_history').filter(h => tabBucket(h.mode || 'fr') !== bucket));
           renderHistory();
         }));
       }
-      items.push(chip('Carnet →', () => { renderNotes(); $('notesModal').hidden = false; }));
+      items.push(chip(isFa ? 'دفترچه ←' : 'Carnet →', () => { renderNotes(); $('notesModal').hidden = false; }));
       $('history').replaceChildren(...items);
     }
 
@@ -2422,7 +2601,7 @@ Puis ajoute la section « ## Corrections », uniquement sur son dernier message 
       if (!current) return;
       write('atelier_words', [{ id: Date.now(), ...current }, ...read('atelier_words').filter(w => w.q !== current.q)]);
       tabStates[tabBucket(current.mode)].kept = true;
-      $('keepBtn').textContent = 'Gardé';
+      $('keepBtn').textContent = tabBucket(current.mode) === 'fa_syn' ? 'نگه‌داشته‌شده' : 'Gardé';
       closeMoreMenu();
     };
 
@@ -2464,7 +2643,7 @@ Puis ajoute la section « ## Corrections », uniquement sur son dernier message 
         item.className = 'note';
         item.dir = 'auto';
         item.textContent = w.q + ' ';
-        tool(item, 'Supprimer', () => { write('atelier_words', read('atelier_words').filter(x => x.id !== w.id)); renderNotes(); });
+        tool(item, 'پاک کردن', () => { write('atelier_words', read('atelier_words').filter(x => x.id !== w.id)); renderNotes(); });
         item.lastChild.classList.add('link');
         $('notesBody').prepend(item);
       });
