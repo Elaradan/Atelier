@@ -181,18 +181,50 @@
     .submit-btn { padding: 5px 13px; background: var(--text); color: var(--bg); border: none; border-radius: 999px; font-size: 0.78rem; font-weight: 600; line-height: 1.2; margin-inline-start: auto; }
     .submit-btn:disabled { opacity: 0.35; }
 
+    /* تاریخچهٔ دوخطی: خط اول دکمه‌های کاربردی، خط دوم فهرستِ چندردیفهٔ تاریخچه */
+    .history-wrap {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      margin-top: 6px;
+      margin-bottom: 12px;
+    }
+    .history-bar {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .history-action-btn {
+      padding: 5px 12px;
+      background: var(--surface-elevated);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      font-size: 0.75rem;
+      font-weight: 700;
+      color: var(--slate);
+      white-space: nowrap;
+    }
+    .history-action-btn:hover {
+      background: var(--muted-soft);
+      color: var(--text);
+    }
+    .history-action-btn.danger {
+      color: var(--error-text);
+      border-color: var(--error-border);
+      background: var(--error-bg);
+    }
     .chips {
       display: flex;
+      flex-wrap: wrap;
       gap: 6px;
-      margin-bottom: 12px;
-      overflow-x: auto;
+      max-height: 76px;
+      overflow-y: auto;
       scrollbar-width: none;
       padding-bottom: 2px;
-      -webkit-mask-image: linear-gradient(90deg, #000 0, #000 92%, transparent 100%);
-      mask-image: linear-gradient(90deg, #000 0, #000 92%, transparent 100%);
     }
     .chips::-webkit-scrollbar { display: none; }
-    .modal .chips { flex-wrap: wrap; overflow: visible; -webkit-mask-image: none; mask-image: none; }
+    .modal .chips { max-height: none; overflow: visible; }
 
     .result {
       display: flex;
@@ -658,7 +690,7 @@
     body.focus-mode .nav { transform: translateY(100%); opacity: 0; pointer-events: none; }
     body.focus-mode .input-group,
     body.focus-mode .tabs,
-    body.focus-mode #history,
+    body.focus-mode .history-wrap,
     body.focus-mode .mode-hint { display: none; }
     body.focus-mode .result-card {
       padding: 16px 12px 24px;
@@ -797,13 +829,23 @@
     }
     .bot .tools { display: flex; gap: 6px; margin-top: 8px; flex-wrap: wrap; }
 
-    .thread { display: flex; align-items: center; gap: 8px; margin-bottom: 6px; padding: 2px 4px; border-bottom: 1px solid var(--line); }
-    .thread button { background: none; border: none; padding: 8px 10px; font-size: 0.8rem; }
-    .thread .open { flex: 1; min-width: 0; text-align: start; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; color: var(--text-soft); }
-    .thread .open strong { color: var(--text); margin-inline-end: 8px; }
+    .thread { display: flex; align-items: center; gap: 8px; margin-bottom: 6px; padding: 4px 6px; border-bottom: 1px solid var(--line); }
+    .thread button { background: none; border: none; padding: 7px 8px; font-size: 0.8rem; flex-shrink: 0; }
+    .thread .open {
+      flex: 1 1 auto;
+      min-width: 0;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      text-align: start;
+      color: var(--text-soft);
+      overflow: hidden;
+    }
+    .thread .open strong { color: var(--text); flex-shrink: 0; max-width: 36%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .thread .open .t-date { flex-shrink: 0; font-size: 0.74rem; color: var(--slate); }
+    .thread .open .t-preview { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 
     #writeForm > textarea, #writeMore > textarea { border-color: transparent; }
-    #history { margin-top: 6px; }
     .note { padding: 10px 0; border-bottom: 1px solid var(--line); font-size: 0.9rem; }
   </style>
 </head>
@@ -859,7 +901,10 @@
         <div class="skeleton"></div>
       </div>
 
-      <div class="chips" id="history"></div>
+      <div class="history-wrap" id="historyWrap">
+        <div class="history-bar" id="historyBar"></div>
+        <div class="chips" id="history"></div>
+      </div>
 
       <div class="result" id="result" hidden>
         <div class="result-header">
@@ -1183,6 +1228,11 @@ Sections (analyse approfondie d'un mot ou d'un verbe)
     const isFaTab = m => m === 'fa_syn';
     const tabBucket = m => (isFaTab(m) ? 'fa_syn' : 'fr');
     const isPoemQuery = q => /\n/.test(q) || q.trim().split(/\s+/).length >= 4;
+
+    function shortPreview(text, maxWords = 3) {
+      const words = String(text || '').replace(/\s+/g, ' ').trim().split(' ').filter(Boolean);
+      return words.slice(0, maxWords).join(' ');
+    }
 
     function normalizeFa(text) {
       return String(text || '')
@@ -2252,18 +2302,38 @@ Puis ajoute la section « ## Corrections », uniquement sur son dernier message 
       $('threads').replaceChildren(...loadThreads().map(t => {
         const row = document.createElement('div');
         row.className = 'thread';
-        row.innerHTML = '<button type="button" class="open" dir="auto"><strong></strong><span></span></button><button type="button">Supprimer</button>';
-        const [open, del] = row.children;
-        open.children[0].textContent = t.name;
+
+        const open = document.createElement('button');
+        open.type = 'button';
+        open.className = 'open';
+        open.dir = 'auto';
+
+        const titleEl = document.createElement('strong');
+        titleEl.textContent = shortPreview(t.name, 3) || 'گفتگو';
+
+        const dateEl = document.createElement('span');
+        dateEl.className = 't-date';
+        dateEl.textContent = new Date(t.date).toLocaleDateString('fr-FR', { day: '2-digit', month: '2-digit' });
+
         let last = '';
         try { last = JSON.parse(t.history.at(-1).parts[0].text).message || ''; } catch {}
-        open.children[1].textContent = new Date(t.date).toLocaleDateString('fr-FR', { day: '2-digit', month: '2-digit' }) + '  ' + last.slice(0, 60);
+        const previewEl = document.createElement('span');
+        previewEl.className = 't-preview';
+        previewEl.textContent = shortPreview(last, 3);
+
+        open.append(titleEl, dateEl, previewEl);
         open.onclick = () => openThread(t);
+
+        const del = document.createElement('button');
+        del.type = 'button';
+        del.textContent = 'Supprimer';
         del.onclick = () => {
           if (busy() || !confirm(`Supprimer la conversation « ${t.name} » ?`)) return;
           storeThreads(loadThreads().filter(x => x.id !== t.id));
           renderThreads();
         };
+
+        row.append(open, del);
         return row;
       }));
     }
@@ -2566,6 +2636,26 @@ Puis ajoute la section « ## Corrections », uniquement sur son dernier message 
       const bucket = tabBucket(mode);
       const isFa = bucket === 'fa_syn';
       const entries = read('atelier_history').filter(h => tabBucket(h.mode || 'fr') === bucket);
+
+      const actionBtn = (label, action, danger = false) => {
+        const b = document.createElement('button');
+        b.type = 'button';
+        b.className = 'history-action-btn' + (danger ? ' danger' : '');
+        b.textContent = label;
+        b.onclick = action;
+        return b;
+      };
+
+      const barItems = [];
+      if (entries.length) {
+        barItems.push(actionBtn(isFa ? 'پاک کردن' : 'Effacer', () => {
+          write('atelier_history', read('atelier_history').filter(h => tabBucket(h.mode || 'fr') !== bucket));
+          renderHistory();
+        }, true));
+      }
+      barItems.push(actionBtn(isFa ? 'دفترچه ←' : 'Carnet →', () => { renderNotes(); $('notesModal').hidden = false; }));
+      $('historyBar').replaceChildren(...barItems);
+
       const chip = (label, action) => {
         const b = document.createElement('button');
         b.type = 'button';
@@ -2575,21 +2665,15 @@ Puis ajoute la section « ## Corrections », uniquement sur son dernier message 
         b.onclick = action;
         return b;
       };
-      const items = entries.map(h => chip(h.q.slice(0, 24), () => {
+      const chips = entries.map(h => chip(h.q.slice(0, 24), () => {
         if ($('submitBtn').disabled) return;
         const targetMode = MODES[h.mode] ? h.mode : 'fr';
         tabStates[tabBucket(targetMode)].draft = h.q;
         setMode(targetMode);
         show(h.out, h.q, targetMode);
       }));
-      if (entries.length) {
-        items.push(chip(isFa ? 'پاک کردن' : 'Vider', () => {
-          write('atelier_history', read('atelier_history').filter(h => tabBucket(h.mode || 'fr') !== bucket));
-          renderHistory();
-        }));
-      }
-      items.push(chip(isFa ? 'دفترچه ←' : 'Carnet →', () => { renderNotes(); $('notesModal').hidden = false; }));
-      $('history').replaceChildren(...items);
+      $('history').replaceChildren(...chips);
+      $('history').hidden = chips.length === 0;
     }
 
     function remember(entry) {
